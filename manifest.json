@@ -1,0 +1,18 @@
+{
+  "id": "/",
+  "name": "De-Ade · Digital Adelabu",
+  "short_name": "De-Ade",
+  "description": "Digital Adelabu · Your Campus Market in Your Pocket. Shop verified UniAbuja student stores, 1:1 product catalogs, and offline past questions.",
+  "start_url": "/index.html",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0B1D13",
+  "theme_color": "#0E2418",
+  "categories": ["shopping", "education", "lifestyle"],
+  "icons": [
+    { "src": "/icon.jpg", "sizes": "192x192", "type": "image/jpeg", "purpose": "any" },
+    { "src": "/icon.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "any" },
+    { "src": "/icon.jpg", "sizes": "512x512", "type": "image/jpeg", "purpose": "maskable" }
+  ]
+}

@@ -1,6 +1,6 @@
 import { APP_VERSION, DEFAULT_ORDER_WA, EMAILJS_DEFAULTS, IS_SECURE_CTX } from "./config.js";
 import { $, sGet, sSet } from "./utils.js";
-import { restoreAccountStateFromUser, restoreUiState, setBootPersistBlocked, state } from "./state.js";
+import { restoreAccountStateFromUser, restoreUiState, setBootPersistBlocked, state, stripLegacySeedData } from "./state.js";
 import { normalizeVendorsList, pullCloud } from "./cloud.js";
 import { Analytics } from "./analytics.js";
 import { applyTheme, buildNav, renderStage, syncMobileBottomBar, updateChrome } from "./ui.js";
@@ -36,11 +36,8 @@ function migrate() {
     if (oldVal && !sGet(pair[1])) sSet(pair[1], oldVal);
     try { localStorage.removeItem(pair[0]); } catch (e) {}
   });
-  const DEMO = ["v1", "v2", "v3", "v4", "v5", "v6"];
-  if (state.myVendorId && DEMO.indexOf(state.myVendorId) >= 0 && !state.ownedStoreIds.length && !state.currentUser) {
-    state.myVendorId = null; sSet("de_ade_my_vendor_id", "");
-  }
-  const privIds = ["usr_web_admin", "usr_henry", "usr_jerry", "usr_sug", "usr_tutor"];
+  stripLegacySeedData();
+  const privIds = ["usr_web_admin", "usr_henry", "usr_jerry", "usr_sug", "usr_academics", "usr_tutor"];
   state.users = (state.users || []).filter(u => u && privIds.indexOf(u.id) < 0);
   state.payConfig.emailjsServiceId = state.payConfig.emailjsServiceId || EMAILJS_DEFAULTS.serviceId;
   state.payConfig.emailjsTemplateId = state.payConfig.emailjsTemplateId || EMAILJS_DEFAULTS.templateId;

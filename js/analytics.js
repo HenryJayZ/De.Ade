@@ -676,7 +676,7 @@ export function renderDiagnosticsTab() {
   const tabLabels = {
     market: "Market Home",
     events: "Pulse (Events)",
-    sug: "SUG Hub",
+    sug: "Official Hub",
     study: "Study Hub",
     "study:cbt": "Study -> CBT Arena",
     "study:pdf": "Study -> PDF Bank",

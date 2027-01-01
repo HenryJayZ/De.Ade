@@ -98,6 +98,8 @@
 .role-badge.tutor{background:rgba(56,189,248,.18);color:#38BDF8;border:1px solid #38BDF8}
 .role-badge.vendor{background:rgba(245,158,11,.16);color:var(--amber);border:1px solid var(--amber)}
 .role-badge.student{background:rgba(52,211,153,.16);color:var(--em);border:1px solid var(--em)}
+.role-badge.academics{background:rgba(236,72,153,.2);color:#F472B6;border:1px solid #F472B6}
+.role-badge.staff_pending{background:rgba(245,158,11,.14);color:var(--amber);border:1px dashed var(--amber)}
 .locked-note{background:rgba(239,68,68,.1);border:1px dashed var(--danger);border-radius:9px;padding:9px 11px;font-size:11.5px;color:var(--text-sub);display:flex;align-items:center;gap:7px;margin-bottom:9px}
 
 .toast{position:fixed;top:56px;left:50%;transform:translateX(-50%) translateY(-20px);background:var(--amber);color:var(--amber-ink);font-weight:800;font-size:12px;padding:9px 16px;border-radius:99px;box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;pointer-events:none;transition:all .2s ease;z-index:400;max-width:calc(100vw - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}

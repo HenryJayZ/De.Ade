@@ -38,7 +38,7 @@ export function toggleLike(pid, vid) {
     const ownerV = state.vendors.find(v => (v.catalog || []).some(p => String(p.id) === pid));
     if (ownerV && ownerV.ownerId && (!state.currentUser || String(ownerV.ownerId) !== String(state.currentUser.id)) && now) {
       const pName = ((ownerV.catalog || []).find(p => String(p.id) === pid) || {}).name || "one of your products";
-      addNotification(ownerV.name, likerName + ' liked your product "' + pName + '" <i class=&quot;ph-fill ph-heart&quot;></i>', null, ownerV.ownerId);
+      addNotification(ownerV.name, likerName + ' liked your product "' + pName + '"', null, ownerV.ownerId);
     }
   } catch (e) {}
   persist();
@@ -106,7 +106,7 @@ function productCard(t) {
   return `<article class="temu-card reveal ${out ? "out-of-stock-card" : ""}" style="${isHidden && isAdmin() ? "border:1.5px dashed var(--danger)" : ""}">
     <div class="square-pic-wrap" data-act="product" data-v="${v.id}" data-p="${p.id}" title="${esc(firstCap || p.name)}">
       <img src="${esc(p.img || (p.gallery && p.gallery[0]) || v.avatarUrl || 'icon.jpg')}" class="square-pic-img" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='icon.jpg'">
-      ${isHidden && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5;border:1px solid var(--danger)"><i class=&quot;ph-fill ph-eye-slash&quot;></i> HIDDEN (SHADOW)</span>` : (disc ? `<span class="discount-ribbon">-${p.discountPct}% OFF</span>` : (hasVid ? '<span class="video-badge-pill"><i class="ph-fill ph-play-circle"></i> Video</span>' : ""))}
+      ${isHidden && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5;border:1px solid var(--danger)"><i class=\'ph-fill ph-eye-slash\'></i> HIDDEN (SHADOW)</span>` : (disc ? `<span class="discount-ribbon">-${p.discountPct}% OFF</span>` : (hasVid ? '<span class="video-badge-pill"><i class="ph-fill ph-play-circle"></i> Video</span>' : ""))}
       ${out ? '<div class="stock-overlay-pill"><span>OUT OF STOCK</span></div>' : ""}
       <div class="card-quick-tools">
         ${isAdmin() ? `<button class="quick-circle-btn" style="background:rgba(245,158,11,.94)!important;border-color:#FFF!important" data-act="admin-quick-prod" data-v="${v.id}" data-p="${p.id}" title="Admin Edit / Hide / Delete"><i class="ph-bold ph-shield-check" style="color:#241300!important"></i></button>` : ""}
@@ -137,7 +137,7 @@ function adsCarousel() {
     <div class="temu-ads-header">
       <div style="display:flex;align-items:center;gap:6px;min-width:0">
         <span style="background:var(--amber);color:var(--amber-ink);font-size:9.5px;font-weight:800;padding:2px 6px;border-radius:4px">ADS</span>
-        <strong style="font-size:12px;color:#F9FAFB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class=&quot;ph-fill ph-fire&quot;></i> Featured Campus Ads · Discounts, Products &amp; Events</strong></div>
+        <strong style="font-size:12px;color:#F9FAFB;white-space:nowrap;overflow:hidden;text-overflow:ellipsis"><i class=\'ph-fill ph-fire\'></i> Featured Campus Ads · Discounts, Products &amp; Events</strong></div>
       <button type="button" class="btn-amber" style="height:26px;padding:0 9px;font-size:10px" data-act="run-ad"><i class="ph-bold ph-megaphone"></i><span>+ Run Ad (₦1k)</span></button></div>
     <div class="temu-ads-stage">
       ${ads.length > 1 ? `
@@ -218,6 +218,15 @@ function locOptions() {
   return Array.from(s).map(o => `<option value="${esc(o)}" ${state.locFilter === o ? "selected" : ""}> ${esc(o)}</option>`).join("");
 }
 
+function emptyMarketHtml() {
+  return `<div style="grid-column:1/-1;text-align:center;padding:34px 16px;background:var(--bg-surface);border:var(--card-border);border-radius:14px">
+    <div style="width:64px;height:64px;margin:0 auto 10px;border-radius:50%;background:var(--bg-elevated);border:1.5px solid var(--amber);display:flex;align-items:center;justify-content:center"><i class="ph-duotone ph-storefront" style="font-size:30px;color:var(--amber)"></i></div>
+    <div style="font-weight:800;font-size:16px;margin-bottom:5px">Campus Market is fresh and ready</div>
+    <p style="font-size:12px;color:var(--text-muted);margin:0 auto 12px;max-width:360px">No stores yet. Be the first UniAbuja student vendor to open a free store and start receiving orders on WhatsApp.</p>
+    <button class="btn-amber" style="height:40px;padding:0 16px;font-size:12px" data-act="new-store"><i class="ph-bold ph-plus-circle"></i><span>+ Create Your Free Campus Store</span></button>
+  </div>`;
+}
+
 export function renderMarket() {
   const { tiles, intent, rawQ } = productTiles();
   const cats = ["All"].concat(STORE_CATEGORIES_LIST);
@@ -229,6 +238,8 @@ export function renderMarket() {
     cards = (!isSearching && tiles.length > splitAt)
       ? tiles.slice(0, splitAt).map(productCard).join("") + adsCarousel() + tiles.slice(splitAt).map(productCard).join("")
       : tiles.map(productCard).join("") + (!isSearching ? adsCarousel() : "");
+  } else if (!rawQ) {
+    cards = emptyMarketHtml();
   } else {
     cards = `<div style="grid-column:1/-1;text-align:center;padding:28px 14px;background:var(--bg-surface);border:var(--card-border);border-radius:12px">
       <div style="font-weight:800;font-size:14px;margin-bottom:4px">No matching campus product found</div>
@@ -240,8 +251,8 @@ export function renderMarket() {
       <i class="ph-bold ph-magnifying-glass search-icon"></i>
       <input type="search" id="marketSearch" class="search-input" style="height:38px;border-radius:9px" autocomplete="off" placeholder="Search any product, store, food, wig, gadget…" value="${esc(state.searchQuery)}"></div>
     <div class="smart-row" id="searchIntentRow" style="margin-bottom:6px;display:${showIntents ? "flex" : "none"}">
-      <button class="intent-chip" data-act="gps-near"><i class=&quot;ph-fill ph-map-pin&quot;></i> Near Me</button>
-      <button class="intent-chip" data-act="q" data-q="hungry"><i class=&quot;ph-duotone ph-bowl-food&quot;></i> Hungry</button>
+      <button class="intent-chip" data-act="gps-near"><i class=\'ph-fill ph-map-pin\'></i> Near Me</button>
+      <button class="intent-chip" data-act="q" data-q="hungry"><i class=\'ph-duotone ph-bowl-food\'></i> Hungry</button>
       <button class="intent-chip" data-act="q" data-q="hair">💇‍♀️ Hair &amp; Wigs</button>
       <button class="intent-chip" data-act="q" data-q="battery">🔋 Powerbank</button>
       <button class="intent-chip" data-act="q" data-q="party">🎨 Flyers &amp; Reels</button>
@@ -264,7 +275,7 @@ export function renderMarket() {
       <input type="number" min="0" id="minPriceInput" class="search-input" style="width:82px;flex:0 0 auto;height:28px;font-size:11px;padding-left:8px" placeholder="₦ Min" value="${esc(state.minPrice)}">
       <input type="number" min="0" id="maxPriceInput" class="search-input" style="width:82px;flex:0 0 auto;height:28px;font-size:11px;padding-left:8px" placeholder="₦ Max" value="${esc(state.maxPrice)}">
       <select id="locSelect" class="search-input" style="width:auto;flex:0 0 auto;height:28px;font-size:11px;padding-left:6px">
-        <option value="all" ${state.locFilter === "all" ? "selected" : ""}><i class=&quot;ph-fill ph-map-pin&quot;></i> All Locations</option>${locOptions()}</select></div>
+        <option value="all" ${state.locFilter === "all" ? "selected" : ""}><i class=\'ph-fill ph-map-pin\'></i> All Locations</option>${locOptions()}</select></div>
     <div id="smartBannerSlot">${isSearching ? `<div class="smart-rec-banner"><span><i class="ph-fill ph-sparkle" style="color:var(--amber)"></i> Found <b>${tiles.length}</b> item${tiles.length === 1 ? "" : "s"} ${intent ? `for "${esc(intent)}"` : ""}</span><button class="btn-emerald-outline" style="height:23px;padding:0 8px;font-size:10px" data-act="clear-search">Clear Search</button></div>` : ""}</div>
   </div>
   <div class="temu-grid" id="marketGridContainer">${cards}</div>
@@ -283,10 +294,10 @@ export function refreshMarketResults() {
   banner.innerHTML = rawQ ? `<div class="smart-rec-banner"><span><i class="ph-fill ph-sparkle" style="color:var(--amber)"></i> Found <b>${tiles.length}</b> item${tiles.length === 1 ? "" : "s"} ${intent ? `for "${esc(intent)}"` : ""}</span><button class="btn-emerald-outline" style="height:23px;padding:0 8px;font-size:10px" data-act="clear-search">Clear Search</button></div>` : "";
   grid.innerHTML = tiles.length
     ? (rawQ ? tiles.map(productCard).join("") : (tiles.length > splitAt ? tiles.slice(0, splitAt).map(productCard).join("") + adsCarousel() + tiles.slice(splitAt).map(productCard).join("") : tiles.map(productCard).join("") + adsCarousel()))
-    : `<div style="grid-column:1/-1;text-align:center;padding:28px 14px;background:var(--bg-surface);border:var(--card-border);border-radius:12px">
+    : (!rawQ ? emptyMarketHtml() : `<div style="grid-column:1/-1;text-align:center;padding:28px 14px;background:var(--bg-surface);border:var(--card-border);border-radius:12px">
         <div style="font-weight:800;font-size:14px;margin-bottom:4px">No matching campus product found</div>
         <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px">Try another keyword, or clear filters to browse everything.</p>
-        <button class="btn-amber" data-act="clear-search">Show All Products</button></div>`;
+        <button class="btn-amber" data-act="clear-search">Show All Products</button></div>`);
   if (!rawQ) startAdsCarousel();
   observeReveals();
 }
@@ -548,7 +559,7 @@ export function renderProductModal(v, p, slides, variants, preserveScroll) {
   const curRevVal = myRev && state.editingProdReview ? myRev.text : "";
   const prodIdxInStore = (v.catalog || []).findIndex(x => String(x.id) === String(p.id));
   const adminBar = canManageProduct(v, p) ? `<div style="background:rgba(245,158,11,.15);border-bottom:1.5px solid var(--amber);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
-    <span style="font-size:11px;font-weight:800;color:var(--amber)">${isAdmin() ? `<i class=&quot;ph-fill ph-crown&quot;></i> ADMIN CONTROLS ${p.hiddenByAdmin ? "· SHADOW-HIDDEN" : "· PUBLIC"}` : `<i class=&quot;ph-duotone ph-storefront&quot;></i> VENDOR PRODUCT CONTROLS`}</span>
+    <span style="font-size:11px;font-weight:800;color:var(--amber)">${isAdmin() ? `<i class=\'ph-fill ph-crown\'></i> ADMIN CONTROLS ${p.hiddenByAdmin ? "· SHADOW-HIDDEN" : "· PUBLIC"}` : `<i class=\'ph-duotone ph-storefront\'></i> VENDOR PRODUCT CONTROLS`}</span>
     <div style="display:flex;gap:5px;flex-wrap:wrap">
       <button type="button" class="btn-amber" style="height:27px;padding:0 9px;font-size:10.5px" data-act="admin-edit-prod" data-v="${v.id}" data-p="${p.id}"><i class="ph-bold ph-pencil-simple"></i><span>Edit Product &amp; Prices</span></button>
       ${prodIdxInStore >= 0 ? `<button type="button" class="btn-emerald-outline" style="height:27px;padding:0 9px;font-size:10.5px" data-act="arrange-existing-prod" data-v="${v.id}" data-i="${prodIdxInStore}"><i class="ph-bold ph-images"></i><span>Color Photos &amp; Prices</span></button>` : ""}
@@ -588,7 +599,7 @@ export function renderProductModal(v, p, slides, variants, preserveScroll) {
         <button type="button" class="like-pill-btn ${liked ? "liked" : ""}" style="height:31px;padding:0 12px;font-size:11.5px" data-like="${p.id}" data-act="like" data-pid="${p.id}" data-v="${v.id}">
           <i class="${liked ? "ph-fill" : "ph-bold"} ph-heart"></i>
           <span><span data-like-label>${liked ? "Liked" : "Like Product"}</span> · <span data-like-count>${cnt}</span> likes</span></button>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:700"><i class=&quot;ph-duotone ph-chat-circle&quot;></i> ${revs.length} Reviews</span></div>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700"><i class=\'ph-duotone ph-chat-circle\'></i> ${revs.length} Reviews</span></div>
       <div style="margin-bottom:12px">
         <div style="font-size:11.5px;font-weight:800;color:var(--text-sub)">Select Color / Option: <span id="selectedVariantText" style="color:var(--amber)">${esc(state.selectedProductVariant)}</span></div>
         <div class="variant-pill-row" id="variantPillRow">${variants.map((vn, i) => `<button type="button" class="variant-chip ${state.selectedProductVariant === vn ? "active" : ""}" data-act="variant" data-idx="${i}"><i class="ph-fill ph-check-circle" style="color:${state.selectedProductVariant === vn ? "var(--amber)" : "transparent"}"></i><span>${esc(vn)}</span></button>`).join("")}</div></div>
@@ -735,7 +746,7 @@ export function openStoreProfile(vid, preserveScroll) {
     return `<article class="temu-card ${out ? "out-of-stock-card" : ""}" style="${item.hiddenByAdmin && isAdmin() ? "border:1.5px dashed var(--danger)" : ""}">
       <div class="square-pic-wrap" data-act="product" data-v="${v.id}" data-p="${item.id}">
         <img src="${esc(item.img || v.photoUrl)}" class="square-pic-img" loading="lazy" alt="${esc(item.name)}">
-        ${item.hiddenByAdmin && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5"><i class=&quot;ph-fill ph-eye-slash&quot;></i> HIDDEN</span>` : (disc ? `<span class="discount-ribbon">-${item.discountPct}% OFF</span>` : "")}
+        ${item.hiddenByAdmin && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5"><i class=\'ph-fill ph-eye-slash\'></i> HIDDEN</span>` : (disc ? `<span class="discount-ribbon">-${item.discountPct}% OFF</span>` : "")}
         ${out ? '<div class="stock-overlay-pill"><span>OUT OF STOCK</span></div>' : ""}
         <div class="card-quick-tools">
           <button class="like-pill-btn ${liked ? "liked" : ""}" data-like="${item.id}" data-act="like" data-pid="${item.id}" data-v="${v.id}"><i class="${liked ? "ph-fill" : "ph-bold"} ph-heart"></i><span data-like-count>${cnt}</span></button>
@@ -748,11 +759,11 @@ export function openStoreProfile(vid, preserveScroll) {
           <button class="btn-card-store" data-act="product" data-v="${v.id}" data-p="${item.id}"><i class="ph-bold ph-images"></i><span>Details</span></button></div></div></article>`;
   }).join("");
   const adminStoreBar = isAdmin() ? `<div style="background:rgba(245,158,11,.15);border-bottom:1.5px solid var(--amber);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
-    <span style="font-size:11px;font-weight:800;color:var(--amber)"><i class=&quot;ph-fill ph-crown&quot;></i> ADMIN STORE CONTROLS ${v.hiddenByAdmin ? "· <i class=&quot;ph-fill ph-eye-slash&quot;></i> SHADOW-HIDDEN" : "· <i class=&quot;ph-bold ph-eye&quot;></i> PUBLIC"}</span>
+    <span style="font-size:11px;font-weight:800;color:var(--amber)"><i class=\'ph-fill ph-crown\'></i> ADMIN STORE CONTROLS ${v.hiddenByAdmin ? "· <i class=\'ph-fill ph-eye-slash\'></i> SHADOW-HIDDEN" : "· <i class=\'ph-bold ph-eye\'></i> PUBLIC"}</span>
     <div style="display:flex;gap:5px;flex-wrap:wrap">
       <button type="button" class="btn-amber" style="height:27px;padding:0 9px;font-size:10.5px" data-act="admin-edit-store-modal" data-v="${v.id}"><i class="ph-bold ph-pencil-simple"></i><span>Edit Store</span></button>
       <button type="button" class="btn-emerald-outline" style="height:27px;padding:0 9px;font-size:10.5px" data-act="admin-verify-store" data-v="${v.id}">${v.verified ? "Unverify" : "✓ Verify"}</button>
-      <button type="button" class="btn-emerald-outline" style="height:27px;padding:0 9px;font-size:10.5px" data-act="admin-hide-store" data-v="${v.id}">${v.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide Store" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Shadow-Hide"}</button>
+      <button type="button" class="btn-emerald-outline" style="height:27px;padding:0 9px;font-size:10.5px" data-act="admin-hide-store" data-v="${v.id}">${v.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide Store" : "<i class=\'ph-fill ph-eye-slash\'></i> Shadow-Hide"}</button>
       <button type="button" class="btn-danger-outline" style="height:27px;padding:0 9px;font-size:10.5px" data-act="confirm-delete-store" data-v="${v.id}"><i class="ph-bold ph-trash"></i><span>Delete</span></button>
     </div>
   </div>` : "";
@@ -834,7 +845,7 @@ export function followStore(vid) {
     Analytics.trackAction("follow_store");
     try {
       if (v && v.ownerId && (!state.currentUser || String(v.ownerId) !== String(state.currentUser.id))) {
-        addNotification(v.name, ((state.currentUser && state.currentUser.name) || "A student") + " started following your store <i class=&quot;ph-duotone ph-bell-ringing&quot;></i>", null, v.ownerId);
+        addNotification(v.name, ((state.currentUser && state.currentUser.name) || "A student") + " started following your store", null, v.ownerId);
       }
     } catch (e) {}
   }

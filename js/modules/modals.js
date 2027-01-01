@@ -1,5 +1,5 @@
 import { APP_TOUR_STEPS, EXTRA_SLOT_FEE, IS_SECURE_CTX, MAX_IMAGE_BYTES, MAX_VIDEO_BYTES, SUPPORT_EMAIL, TEMPLATE_GALLERY, TERMS_VERSION } from "../config.js";
-import { $, Sound, addNotification, cleanMultiline, esc, toast, visibleNotifs } from "../utils.js";
+import { $, Sound, addNotification, cleanMultiline, esc, stripHtml, toast, visibleNotifs } from "../utils.js";
 import { persist, state } from "../state.js";
 import { uploadBlobToSupabaseBucket } from "../cloud.js";
 import { canEditAbout, isAdmin } from "../auth.js";
@@ -12,21 +12,21 @@ export function openNotifications() {
   Sound.tone(580, .05);
   visibleNotifs().forEach(n => n.unread = false); persist(); updateChrome();
   const perm = ("Notification" in window && IS_SECURE_CTX) ? Notification.permission : "unsupported";
-  const label = perm === "granted" ? "✓ Phone push notifications active" : (perm === "denied" ? "<i class=&quot;ph-fill ph-warning&quot;></i> Browser push blocked · using in-app banner" : (perm === "unsupported" ? "ℹ️ Deploy over HTTPS to enable real phone push" : "Tap below to test & enable phone alerts"));
+  const label = perm === "granted" ? "✓ Phone push notifications active" : (perm === "denied" ? "<i class=\'ph-fill ph-warning\'></i> Browser push blocked · using in-app banner" : (perm === "unsupported" ? "ℹ️ Deploy over HTTPS to enable real phone push" : "Tap below to test & enable phone alerts"));
   openModal(`${modalHead("Product, Discount & Event Alerts", "ph-bell-ringing")}
     <div style="background:rgba(52,211,153,.12);border:1.5px solid var(--em);padding:10px;border-radius:10px;margin-bottom:10px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-        <strong style="font-size:12px;color:var(--em)"><i class=&quot;ph-duotone ph-bell-ringing&quot;></i> Live Notification Tester</strong><span style="font-size:10.5px;color:var(--text-muted)">${label}</span></div>
+        <strong style="font-size:12px;color:var(--em)"><i class=\'ph-duotone ph-bell-ringing\'></i> Live Notification Tester</strong><span style="font-size:10.5px;color:var(--text-muted)">${label}</span></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="btn-amber" style="height:33px;font-size:11px" data-act="test-push" data-delay="0"><i class="ph-bold ph-bell-ringing"></i><span>Test Alert Now</span></button>
         <button class="btn-emerald-outline" style="height:33px;font-size:11px" data-act="test-push" data-delay="5"><i class="ph-bold ph-timer"></i><span>Test in 5 Secs</span></button></div></div>
     ${visibleNotifs().map(n => `<div style="padding:9px;border-radius:9px;background:var(--bg-solid);border:1px solid var(--amber);margin-bottom:7px;font-size:12px">
-      <strong style="color:var(--amber)">${esc(n.vendor)}</strong><div style="color:var(--text-sub);margin-top:2px">${esc(n.text)}</div>
+      <strong style="color:var(--amber);display:flex;align-items:center;gap:5px"><i class="ph-fill ph-bell-ringing"></i><span>${esc(stripHtml(n.vendor))}</span></strong><div style="color:var(--text-sub);margin-top:2px">${esc(stripHtml(n.text))}</div>
       <div style="font-size:10px;color:var(--text-muted);margin-top:3px">${esc(n.time)}</div></div>`).join("") || '<p style="font-size:12px;color:var(--text-muted)">No alerts yet.</p>'}`, false);
 }
 
 export function testPush(delay) {
-  const title = "<i class=&quot;ph-duotone ph-bell-ringing&quot;></i> De-Ade Live Test Notification";
+  const title = "De-Ade Live Test Notification";
   const body = "Your phone is now receiving instant New Product, Discount & Pulse Event alerts on De-Ade!";
   Sound.chime();
   if (Number(delay) > 0) {
@@ -44,7 +44,7 @@ export function openAppTour(stepIdx) {
   openModal(`${modalHead("Help · Interactive App Tour & Support", "ph-compass")}
     <div class="tour-step-card">
       <span class="tour-step-num">${esc(st.badge)}</span>
-      <h3 style="font-size:17.5px;font-weight:800;margin-bottom:6px;color:#FFFFFF">${esc(st.title)}</h3>
+      <h3 style="font-size:17.5px;font-weight:800;margin-bottom:6px;color:#FFFFFF">${st.title}</h3>
       <p style="font-size:12.5px;color:#E8F0E8;line-height:1.55;margin-bottom:12px">${esc(st.desc)}</p>
       <div style="display:flex;gap:6px;justify-content:center;margin-bottom:4px">
         ${APP_TOUR_STEPS.map((_, i) => `<button type="button" data-act="tour-step" data-step="${i}" style="width:${i === state.tourStep ? "24px" : "8px"};height:8px;border-radius:99px;background:${i === state.tourStep ? "var(--amber)" : "rgba(255,255,255,.3)"};transition:all .2s"></button>`).join("")}
@@ -59,7 +59,7 @@ export function openAppTour(stepIdx) {
       <button class="btn-emerald-outline" style="height:38px" data-act="vendor-onboard"><i class="ph-bold ph-storefront"></i><span>Vendor Guide</span></button>
     </div>
     <div style="padding:10px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--line-border);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <div style="font-size:11.5px"><strong style="color:var(--amber);display:block"><i class=&quot;ph-duotone ph-envelope-simple&quot;></i> Official Help &amp; Reply Desk</strong><span>${SUPPORT_EMAIL}</span></div>
+      <div style="font-size:11.5px"><strong style="color:var(--amber);display:block"><i class=\'ph-duotone ph-envelope-simple\'></i> Official Help &amp; Reply Desk</strong><span>${SUPPORT_EMAIL}</span></div>
       <a class="btn-amber" style="height:32px;padding:0 11px;font-size:11px;text-decoration:none" href="mailto:${SUPPORT_EMAIL}?subject=De-Ade%20Support%20Inquiry"><i class="ph-bold ph-envelope-simple"></i><span>Email Us</span></a>
     </div>
     <button class="btn-emerald-outline wide-btn" data-act="trust-safety"><i class="ph-bold ph-shield-check"></i><span>Payment Safety &amp; Campus Verification Info</span></button>`, false);
@@ -70,7 +70,7 @@ export function openVendorOnboarding() {
   const ms = myStore();
   openModal(`${modalHead("Vendor Onboarding Guide · Open Your Free Store", "ph-storefront")}
     <div style="background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(52,211,153,.14));border:1.5px solid var(--amber);border-radius:12px;padding:12px;margin-bottom:12px">
-      <div style="font-size:10.5px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class=&quot;ph-fill ph-rocket-launch&quot;></i> First 50 UniAbuja Vendors Onboarding</div>
+      <div style="font-size:10.5px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class=\'ph-fill ph-rocket-launch\'></i> First 50 UniAbuja Vendors Onboarding</div>
       <div style="font-size:14px;font-weight:800;margin-top:2px">Your 1st Campus Store on De-Ade is 100% FREE</div>
       <p style="font-size:11.5px;color:var(--text-sub);margin-top:4px;line-height:1.45">Every store, product, cropped 88% JPEG photo, and video is permanently tied to your account.</p>
     </div>
@@ -84,7 +84,7 @@ export function openVendorOnboarding() {
 }
 
 export function copyVendorInviteWriteup() {
-  const txt = "<i class=&quot;ph-fill ph-rocket-launch&quot;></i> *De-Ade (Digital Adelabu) · Official UniAbuja Vendor Onboarding*\n\nAre you a student business owner or vendor in UniAbuja? Put your campus store in every student's pocket for FREE!\n\n<i class=&quot;ph-fill ph-check-circle&quot;></i> 100% Free first campus store\n<i class=&quot;ph-fill ph-check-circle&quot;></i> Upload 1:1 product photos & videos\n<i class=&quot;ph-fill ph-check-circle&quot;></i> Receive direct orders on your WhatsApp\n<i class=&quot;ph-fill ph-check-circle&quot;></i> Get pinned on the UniAbuja Campus Map\n\n👉 Open your store now: https://de-ade.vercel.app/?onboard=1";
+  const txt = "🚀*De-Ade (Digital Adelabu) · Official UniAbuja Vendor Onboarding*\n\nAre you a student business owner or vendor in UniAbuja? Put your campus store in every student's pocket for FREE!\n\n✅100% Free first campus store\n✅Upload 1:1 product photos & videos\n✅Receive direct orders on your WhatsApp\n✅Get pinned on the UniAbuja Campus Map\n\n👉 Open your store now: https://de-ade.vercel.app/?onboard=1";
   if (navigator.clipboard) navigator.clipboard.writeText(txt).catch(() => {});
   Sound.chime();
   toast("✓ Vendor onboarding writeup & link copied!");
@@ -94,12 +94,12 @@ export function openTrustSafety() {
   Sound.chime();
   openModal(`${modalHead("Payment Safety & Campus Verification", "ph-shield-check")}
     <div style="background:rgba(52,211,153,.12);border:1.5px solid var(--em);border-radius:12px;padding:12px;margin-bottom:12px">
-      <div style="font-size:11px;font-weight:800;color:var(--em);text-transform:uppercase"><i class=&quot;ph-duotone ph-shield-check&quot;></i> How De-Ade Protects Students &amp; Vendors</div>
+      <div style="font-size:11px;font-weight:800;color:var(--em);text-transform:uppercase"><i class=\'ph-duotone ph-shield-check\'></i> How De-Ade Protects Students &amp; Vendors</div>
       <div style="font-size:13.5px;font-weight:800;margin-top:3px">Built with Verified Campus Accountability</div>
     </div>
     <div class="onboard-check-row"><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:18px;flex-shrink:0"></i><div><strong>Physical Stall &amp; GPS Hostel Verification:</strong> Verified vendors have confirmed UniAbuja stall locations or registered hostel/departmental identities.</div></div>
     <div class="onboard-check-row"><i class="ph-fill ph-whatsapp-logo" style="color:var(--amber);font-size:18px;flex-shrink:0"></i><div><strong>Direct Buyer-to-Seller WhatsApp Orders:</strong> Product orders connect you directly with the vendor on WhatsApp so you can inspect or confirm delivery on campus.</div></div>
-    <div class="onboard-check-row"><i class="ph-fill ph-lock-key" style="color:#38BDF8;font-size:18px;flex-shrink:0"></i><div><strong>Licensed Gateway Checkout:</strong> Platform passes are processed via CBN-licensed Paystack or verified bank transfer receipts. Support: <b>${SUPPORT_EMAIL}</b></div></div>
+    <div class="onboard-check-row"><i class="ph-fill ph-lock-key" style="color:#38BDF8;font-size:18px;flex-shrink:0"></i><div><strong>Bank Transfer with Reference:</strong> Platform passes are paid by direct bank transfer using a unique reference code, reviewed and approved by a De-Ade admin. Support: <b>${SUPPORT_EMAIL}</b></div></div>
     <button type="button" class="btn-amber wide-btn" style="margin-top:8px" data-act="close-modal"><span>Got It</span></button>`, false);
 }
 
@@ -254,9 +254,9 @@ export function openInstall() {
     <div style="padding:13px;border-radius:12px;background:linear-gradient(135deg,rgba(245,158,11,.16),rgba(52,211,153,.1));border:2px solid var(--amber);margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
         <span style="background:var(--amber);color:var(--amber-ink);font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:99px">OPTION 1 · ANDROID APK FILE</span>
-        <span style="font-size:10.5px;color:var(--em);font-weight:800"><i class=&quot;ph-duotone ph-package&quot;></i> De-Ade.apk</span>
+        <span style="font-size:10.5px;color:var(--em);font-weight:800"><i class=\'ph-duotone ph-package\'></i> De-Ade.apk</span>
       </div>
-      <div style="font-weight:800;font-size:14.5px;margin-bottom:4px"><i class=&quot;ph-duotone ph-robot&quot;></i> Download Native Android APK Installer</div>
+      <div style="font-weight:800;font-size:14.5px;margin-bottom:4px"><i class=\'ph-duotone ph-robot\'></i> Download Native Android APK Installer</div>
       <p style="font-size:11.5px;color:var(--text-sub);line-height:1.45;margin-bottom:8px">Best if you want the actual <b>De-Ade.apk</b> file downloaded to your Android phone (you can also share the file on WhatsApp or Xender).</p>
       <ol style="padding-left:18px;font-size:11.5px;color:var(--text-sub);line-height:1.6;margin-bottom:10px">
         <li>Tap <b>"Download De-Ade.apk File"</b> below.</li>
@@ -272,12 +272,12 @@ export function openInstall() {
     <div style="padding:13px;border-radius:12px;background:var(--bg-solid);border:1.5px solid var(--em);margin-bottom:12px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px">
         <span style="background:var(--em);color:var(--em-ink);font-size:9.5px;font-weight:800;padding:2px 8px;border-radius:99px">OPTION 2 · INSTANT WEB APP (ALL DEVICES)</span>
-        <span style="font-size:10.5px;color:var(--amber);font-weight:800"><i class=&quot;ph-fill ph-lightning&quot;></i> Zero Heavy Download</span>
+        <span style="font-size:10.5px;color:var(--amber);font-weight:800"><i class=\'ph-fill ph-lightning\'></i> Zero Heavy Download</span>
       </div>
-      <div style="font-weight:800;font-size:14.5px;margin-bottom:4px"><i class=&quot;ph-duotone ph-globe&quot;></i> Install Direct Web App (Android, iPhone &amp; PC)</div>
+      <div style="font-weight:800;font-size:14.5px;margin-bottom:4px"><i class=\'ph-duotone ph-globe\'></i> Install Direct Web App (Android, iPhone &amp; PC)</div>
       <p style="font-size:11.5px;color:var(--text-sub);line-height:1.45;margin-bottom:8px">Installs straight from your browser in 2 seconds, updates automatically, and works on <b>iPhone, Android, and PC (Microsoft Edge / Chrome)</b>.</p>
       <div class="smart-row" style="margin-bottom:8px">
-        <button class="filter-pill ${plat === "android" ? "active" : ""}" data-act="install-tab" data-t="android"><i class=&quot;ph-duotone ph-robot&quot;></i> Android Chrome</button>
+        <button class="filter-pill ${plat === "android" ? "active" : ""}" data-act="install-tab" data-t="android"><i class=\'ph-duotone ph-robot\'></i> Android Chrome</button>
         <button class="filter-pill ${plat === "ios" ? "active" : ""}" data-act="install-tab" data-t="ios">🍎 iPhone (Safari)</button>
         <button class="filter-pill ${plat === "pc" ? "active" : ""}" data-act="install-tab" data-t="pc">💻 PC (Edge / Chrome)</button>
       </div>

@@ -1,6 +1,6 @@
 import { DEFAULT_AVATAR, DEFAULT_COVER, DEFAULT_FLYER, DEFAULT_ORDER_WA, DEFAULT_PDF_IMG, IS_SECURE_CTX, SUPABASE_CONFIG } from "./config.js";
 import { $, cleanReviewerName, sSet } from "./utils.js";
-import { likeCountFor, restoreAccountStateFromUser, state } from "./state.js";
+import { likeCountFor, normalizePayConfig, restoreAccountStateFromUser, state, stripLegacySeedData } from "./state.js";
 import { renderStage } from "./ui.js";
 
 let cloudPushBusy = false;
@@ -82,29 +82,35 @@ export function deleteSupabaseStorageObjects(urls) {
   } catch (e) {}
 }
 
+function userCloudKey(u) {
+  if (!u) return "";
+  return String(u.id || (u.email || "").toLowerCase() || String(u.phone || "").replace(/[^0-9]/g, ""));
+}
+
 function mergeCloudUsers(remoteUsers) {
   if (!Array.isArray(remoteUsers)) return;
-  const byEmail = {};
+  const byKey = {};
   state.users.forEach(u => {
-    if (u && u.email) {
-      u.email = u.email.toLowerCase();
-      byEmail[u.email] = u;
-    }
+    if (!u) return;
+    if (u.email) u.email = u.email.toLowerCase();
+    const k = userCloudKey(u);
+    if (k) byKey[k] = u;
   });
   remoteUsers.forEach(ru => {
-    if (!ru || !ru.email || ru.id === "usr_web_admin") return;
-    const em = String(ru.email).toLowerCase();
-    ru.email = em;
-    if (!byEmail[em]) {
+    if (!ru || ru.id === "usr_web_admin") return;
+    if (ru.email) ru.email = String(ru.email).toLowerCase();
+    const k = userCloudKey(ru);
+    if (!k) return;
+    if (!byKey[k]) {
       state.users.push(ru);
-      byEmail[em] = ru;
+      byKey[k] = ru;
     } else {
-      Object.assign(byEmail[em], ru);
+      Object.assign(byKey[k], ru);
     }
   });
-  if (state.currentUser && state.currentUser.email) {
-    const cem = state.currentUser.email.toLowerCase();
-    if (byEmail[cem]) restoreAccountStateFromUser(byEmail[cem]);
+  if (state.currentUser) {
+    const ck = userCloudKey(state.currentUser);
+    if (byKey[ck]) restoreAccountStateFromUser(byKey[ck]);
   }
 }
 
@@ -317,7 +323,8 @@ export async function pullCloud(silent) {
             sSet("de_ade_about_story", state.aboutStory);
           }
           if (r.payload.payConfig && typeof r.payload.payConfig === "object") {
-            state.payConfig = Object.assign({}, state.payConfig, r.payload.payConfig);
+            const remotePay = normalizePayConfig(Object.assign({}, r.payload.payConfig));
+            state.payConfig = normalizePayConfig(Object.assign({}, state.payConfig, remotePay));
             sSet("de_ade_pay_config_v26", JSON.stringify(state.payConfig));
           }
         }
@@ -331,10 +338,17 @@ export async function pullCloud(silent) {
         sSet("de_ade_notifications_v26", JSON.stringify(state.notifications));
       }
       if (r.id === "uniabuja_study_master_v18" && r.payload) {
-        if (r.payload.tutorProfile) {
+        if (r.payload.tutorProfile && typeof r.payload.tutorProfile === "object") {
           const rtp = r.payload.tutorProfile;
-          if (Array.isArray(rtp.testimonials)) {
-            state.tutorProfile.testimonials = mergeById(state.tutorProfile.testimonials || [], rtp.testimonials);
+          if (typeof rtp.publishLive === "boolean") {
+            const fields = ["title", "alias", "specialty", "currentVenueStatus", "desc", "youtubeChannelUrl"];
+            fields.forEach(f => { if (typeof rtp[f] === "string") state.tutorProfile[f] = rtp[f]; });
+            if (typeof rtp.phone === "string") state.tutorProfile.phone = rtp.phone;
+            if (Array.isArray(rtp.courses)) state.tutorProfile.courses = rtp.courses.slice(0, 30).filter(x => typeof x === "string");
+            if (Array.isArray(rtp.youtubeVideos)) state.tutorProfile.youtubeVideos = rtp.youtubeVideos.filter(v => v && v.title && v.url).map((v, i) => ({ id: String(v.id || ("yt_" + i)), title: String(v.title), url: String(v.url) }));
+            if (Array.isArray(rtp.packages)) state.tutorProfile.packages = rtp.packages.filter(p => p && p.name && Number(p.price) > 0).map(p => ({ name: String(p.name), price: Number(p.price) }));
+            state.tutorProfile.publishLive = !!rtp.publishLive;
+            state.tutorProfile.profileVersion = 2;
           }
         }
         if (Array.isArray(r.payload.cbtQuizzes) && r.payload.cbtQuizzes.length) state.cbtQuizzes = mergeById(state.cbtQuizzes, r.payload.cbtQuizzes);
@@ -345,6 +359,7 @@ export async function pullCloud(silent) {
         if (Array.isArray(r.payload.sugSlides)) state.sugSlides = r.payload.sugSlides.filter(s => s && s.id);
       }
     });
+    stripLegacySeedData();
     normalizeVendorsList(state.vendors);
     if (state.currentUser) restoreAccountStateFromUser(state.currentUser);
     if (!silent) {

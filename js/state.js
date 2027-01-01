@@ -40,19 +40,13 @@ export const state = {
   sponsoredAds: sJSON("de_ade_sponsored_ads_v26", null) || seedAds(),
   pastQuestions: sJSON("de_ade_pdf_bank_v26", null) || seedPdfs(),
   cbtQuizzes: sJSON("de_ade_cbt_quizzes_v26", null) || seedQuizzes(),
-  studyReminders: sJSON("de_ade_study_reminders_v26", null) || [
-    { id: "sr1", course: "MTH 101 Tutorial & CBT Practice", dayTime: "Mondays & Thursdays · 4:00 PM", location: "SLT / Online YouTube Live", active: true },
-    { id: "sr2", course: "Night Class & Past Question Revision", dayTime: "Daily · 8:00 PM", location: "Central Library / Hostel Study", active: true }
-  ],
+  studyReminders: sJSON("de_ade_study_reminders_v26", null) || [],
   tutorProfile: sJSON("de_ade_tutor_profile_v26", null) || JSON.parse(JSON.stringify(DEFAULT_TUTOR_PROFILE)),
   pulseNotices: sJSON("de_ade_pulse_notices", null) || JSON.parse(JSON.stringify(DEFAULT_PULSE_NOTICES)),
   sugSlides: sJSON("de_ade_sug_slides_v1", null) || JSON.parse(JSON.stringify(DEFAULT_SUG_SLIDES)),
   pulsePolls: sJSON("de_ade_pulse_polls", null) || JSON.parse(JSON.stringify(DEFAULT_PULSE_POLLS)),
   aboutStory: sGet("de_ade_about_story") || DEFAULT_ABOUT,
-  notifications: sJSON("de_ade_notifications_v26", null) || [
-    { id: "n1", vendor: "Mama T Adelabu Jollof", text: "New Product & Discount Alert: Free fried plantain on all ₦2,000 party jollof bowls ordered before 4pm today.", time: "12 mins ago", unread: true },
-    { id: "n2", vendor: "Odafe Studio & Visuals", text: "New Product Alert: 24-Hour Express Event Flyer + IG Reel Cover bundle now open for bookings.", time: "1 hour ago", unread: true }
-  ],
+  notifications: sJSON("de_ade_notifications_v26", null) || [],
 
   myVendorId: sGet("de_ade_my_vendor_id") || null,
   ownedStoreIds: sJSON("de_ade_owned_store_ids", []),
@@ -67,21 +61,22 @@ export const state = {
   unlockedSecondAddress: sJSON("de_ade_unlocked_addr2", {}),
   pendingPayments: sJSON("de_ade_pending_payments_v26", []),
   selectedDonateAmt: 2000,
-  payConfig: Object.assign({
+  payConfig: normalizePayConfig(Object.assign({
     paystackPublic: "", flutterwavePublic: "",
-    bankName: "Opay / Kuda (De-Ade Campus)", bankAccount: "9017639070",
-    bankHolder: "Digital Adelabu Ventures", supportPhone: DEFAULT_ORDER_WA,
+    opayAccount: "9017639070", opayName: "Digital Adelabu Ventures",
+    kudaAccount: "", kudaName: "",
+    hostedPayLink: "", supportPhone: DEFAULT_ORDER_WA,
     emailjsServiceId: EMAILJS_DEFAULTS.serviceId,
     emailjsTemplateId: EMAILJS_DEFAULTS.templateId,
     emailjsPublicKey: EMAILJS_DEFAULTS.publicKey,
     welcomeTemplateId: "iu67ykj"
-  }, sJSON("de_ade_pay_config_v26", null) || {}),
+  }, sJSON("de_ade_pay_config_v26", null) || {})),
 
-  followedVendors: sJSON("de_ade_follows", { v3: true }),
+  followedVendors: sJSON("de_ade_follows", {}),
   followedTutor: sGet("de_ade_follow_tutor_v26") === "true",
   savedProducts: sJSON("de_ade_saved_v26", {}),
-  productLikesCount: sJSON("de_ade_prod_likes_count_v26", null) || { p1: 42, p2: 29, p3: 64, p4: 31, p5: 38, p6: 27, p7: 45, p8: 33, p9: 51, p10: 24, p11: 19 },
-  offlineVault: sJSON("de_ade_offline_vault", { "PHY 202 / 301": true }),
+  productLikesCount: sJSON("de_ade_prod_likes_count_v26", null) || {},
+  offlineVault: sJSON("de_ade_offline_vault", {}),
   cartItems: sJSON("de_ade_cart_v26", []),
 
   searchQuery: "", searchFocused: false, marketCategory: "All", priceSort: "none", minPrice: "", maxPrice: "", locFilter: "all",
@@ -288,7 +283,7 @@ export function restoreUiState() {
     if (typeof ui.mapSubTab === "string") state.mapSubTab = ui.mapSubTab;
     if (typeof ui.mapZoneFilter === "string") state.mapZoneFilter = ui.mapZoneFilter;
     if (typeof ui.mapLayerStyle === "string") state.mapLayerStyle = ui.mapLayerStyle;
-    if (typeof ui.eventCategoryFilter === "string") state.eventCategoryFilter = ui.eventCategoryFilter;
+    if (typeof ui.eventCategoryFilter === "string") state.eventCategoryFilter = ui.eventCategoryFilter === "SUG Official" ? "Official" : ui.eventCategoryFilter;
     if (typeof ui.pdfDeptFilter === "string") state.pdfDeptFilter = ui.pdfDeptFilter;
     if (typeof ui.priceSort === "string") state.priceSort = ui.priceSort;
     if (typeof ui.marketCategory === "string") state.marketCategory = ui.marketCategory;
@@ -305,6 +300,44 @@ document.addEventListener("visibilitychange", function () { if (document.hidden)
 window.addEventListener("pagehide", persistUiState);
 
 setInterval(function () { if (!document.hidden) persistUiState(); }, 60000);
+
+export function normalizePayConfig(cfg) {
+  const c = cfg && typeof cfg === "object" ? cfg : {};
+  if (!c.opayAccount && !c.kudaAccount && c.bankAccount) {
+    c.opayAccount = String(c.bankAccount || "");
+    if (c.bankHolder) c.opayName = String(c.bankHolder);
+  }
+  c.opayAccount = String(c.opayAccount || "").replace(/[^0-9]/g, "");
+  c.kudaAccount = String(c.kudaAccount || "").replace(/[^0-9]/g, "");
+  if (typeof c.opayName !== "string") c.opayName = "";
+  if (typeof c.kudaName !== "string") c.kudaName = "";
+  if (typeof c.hostedPayLink !== "string") c.hostedPayLink = "";
+  if (c.kudaAccount && c.kudaAccount === c.opayAccount) c.kudaAccount = "";
+  delete c.bankName; delete c.bankAccount; delete c.bankHolder;
+  return c;
+}
+
+export function stripLegacySeedData() {
+  state.vendors = (state.vendors || []).filter(v => !(v && /^v[1-6]$/.test(v.id) && !v.ownerId && !v.ownerEmail));
+  state.events = (state.events || []).filter(ev => !(ev && /^e[1-6]$/.test(ev.id)));
+  state.sponsoredAds = (state.sponsoredAds || []).filter(ad => !(ad && /^ad[1-5]$/.test(ad.id)));
+  state.notifications = (state.notifications || []).filter(n => !(n && (n.id === "n1" || n.id === "n2")));
+  state.pulseNotices = (state.pulseNotices || []).filter(n => !(n && /^notice_seed_/.test(n.id || "")));
+  state.pulsePolls = (state.pulsePolls || []).filter(p => !(p && /^poll_seed_/.test(p.id || "")));
+  state.sugSlides = (state.sugSlides || []).filter(s => !(s && /^sugslide_seed_/.test(s.id || "")));
+  if (state.productLikesCount && typeof state.productLikesCount === "object") {
+    for (const k of Object.keys(state.productLikesCount)) if (/^p\d+$/.test(k)) delete state.productLikesCount[k];
+  }
+  if (state.followedVendors && typeof state.followedVendors === "object") {
+    for (const k of Object.keys(state.followedVendors)) if (/^v[1-6]$/.test(k)) delete state.followedVendors[k];
+  }
+  if (state.offlineVault && typeof state.offlineVault === "object") delete state.offlineVault["PHY 202 / 301"];
+  if (!state.tutorProfile || state.tutorProfile.profileVersion !== 2) {
+    state.tutorProfile = JSON.parse(JSON.stringify(DEFAULT_TUTOR_PROFILE));
+  }
+  if (state.myVendorId && /^v[1-6]$/.test(state.myVendorId) && !state.ownedStoreIds.length && !state.currentUser) state.myVendorId = null;
+  normalizePayConfig(state.payConfig);
+}
 
 export function setBootPersistBlocked(v) {
   bootPersistBlocked = v;

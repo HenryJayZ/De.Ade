@@ -15,7 +15,7 @@ export function openPulseNotices() {
   Sound.tone(540, .04);
   const canPost = canPostPulse();
   const notices = (state.pulseNotices || []).slice().sort((a, b) => (b.at || 0) - (a.at || 0));
-  openModal(`${modalHead("<i class=&quot;ph-duotone ph-file-text&quot;></i> SUG Circulars & Official Notices", "ph-megaphone-simple")}
+  openModal(`${modalHead("Official Circulars &amp; Notices", "ph-megaphone-simple")}
     ${canPost ? `<button class="btn-amber wide-btn" style="margin-bottom:10px" data-act="pulse-notice-new"><i class="ph-bold ph-plus-circle"></i><span>+ Publish New Circular (goes to EVERY student's Alerts)</span></button>` : ""}
     ${notices.map(n => `<div style="background:var(--bg-solid);border:1px solid var(--line-border);border-left:3px solid var(--amber);border-radius:9px;padding:10px;margin-bottom:8px;font-size:12px">
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:4px">
@@ -23,13 +23,13 @@ export function openPulseNotices() {
           ${canPost ? `<button type="button" class="close-btn" style="flex-shrink:0" data-act="pulse-notice-del" data-n="${n.id}" title="Delete circular">✕</button>` : ""}
         </div>
         <p style="color:var(--text-sub);line-height:1.5;white-space:pre-wrap">${esc(n.body)}</p>
-        <div style="font-size:9.5px;color:var(--text-muted);margin-top:5px"> ${esc(n.by || "SUG Executive Council")} · ${new Date(n.at || Date.now()).toLocaleDateString()}</div>
+        <div style="font-size:9.5px;color:var(--text-muted);margin-top:5px"> ${esc(n.by || "Director of Academics Office")} · ${new Date(n.at || Date.now()).toLocaleDateString()}</div>
       </div>`).join("") || '<p style="color:var(--text-muted);font-size:12px;padding:10px">No circulars published yet.</p>'}`, false);
 }
 
 export function pulseNoticeNew() {
-  if (!canPostPulse()) { Sound.err(); toast("SUG or Admin sign-in required"); return; }
-  openModal(`${modalHead("+ Publish SUG Circular", "ph-megaphone-simple")}
+  if (!canPostPulse()) { Sound.err(); toast("Director of Academics or Admin sign-in required"); return; }
+  openModal(`${modalHead("+ Publish Official Circular", "ph-megaphone-simple")}
     <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">This reaches every registered student instantly (Pulse + bell notification).</p>
     <div class="form-group"><label>Circular Title</label><input id="pnTitle" class="form-control" maxlength="80" placeholder="e.g. Convocation 2026 Registration Desk"></div>
     <div class="form-group"><label>Message</label><textarea id="pnBody" class="form-control" rows="6" maxlength="800" placeholder="Full notice text for students…"></textarea></div>
@@ -42,9 +42,9 @@ export function savePulseNotice() {
   const title = requireSafeText(g("pnTitle"), "Circular Title", 3, 80); if (!title) return;
   const body = requireSafeText(g("pnBody"), "Circular Message", 5, 800); if (!body) return;
   state.pulseNotices = state.pulseNotices || [];
-  state.pulseNotices.unshift({ id: "notice_" + Date.now(), title, body, by: (state.currentUser && state.currentUser.name) || "SUG Executive Council", at: Date.now() });
+  state.pulseNotices.unshift({ id: "notice_" + Date.now(), title, body, by: (state.currentUser && state.currentUser.name) || "Director of Academics Office", at: Date.now() });
   persist();
-  addNotification("SUG Official", "New Circular: " + title, "<i class=&quot;ph-duotone ph-file-text&quot;></i> " + title);
+  addNotification("Director of Academics", "New Official Circular: " + title, "New Official Circular");
   Sound.chime(); toast(" Circular published — every student's bell is pinged");
   refreshInfoSurface("notices");
 }
@@ -63,7 +63,7 @@ export function openPulsePolls() {
   const canPost = canPostPulse();
   const voted = votedPollIds();
   const polls = (state.pulsePolls || []).slice();
-  openModal(`${modalHead("<i class=&quot;ph-duotone ph-chart-bar&quot;></i> Campus Polls · Community Decisions", "ph-chart-bar")}
+  openModal(`${modalHead("<i class=\'ph-duotone ph-chart-bar\'></i> Campus Polls · Community Decisions", "ph-chart-bar")}
     ${canPost ? `<button class="btn-amber wide-btn" style="margin-bottom:10px" data-act="pulse-poll-new"><i class="ph-bold ph-plus-circle"></i><span>+ Create New Campus Poll</span></button>` : ""}
     ${polls.map(p => {
       const votes = p.votes || p.options.map(() => 0);
@@ -87,10 +87,10 @@ export function openPulsePolls() {
 }
 
 export function pulsePollNew() {
-  if (!canPostPulse()) { Sound.err(); toast("SUG or Admin sign-in required"); return; }
+  if (!canPostPulse()) { Sound.err(); toast("Director of Academics or Admin sign-in required"); return; }
   openModal(`${modalHead("+ Create Campus Poll", "ph-chart-bar")}
     <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">One vote per student per poll · published to everyone on Pulse.</p>
-    <div class="form-group"><label>Poll Question</label><input id="ppQ" class="form-control" maxlength="120" placeholder="e.g. Should SUG publish monthly rep allowances?"></div>
+    <div class="form-group"><label>Poll Question</label><input id="ppQ" class="form-control" maxlength="120" placeholder="e.g. Should the Director of Academics publish weekly academic updates?"></div>
     <div class="form-group"><label>Option A</label><input id="ppA" class="form-control" maxlength="60" placeholder="Yes — full transparency"></div>
     <div class="form-group"><label>Option B</label><input id="ppB" class="form-control" maxlength="60" placeholder="Maybe — next semester"></div>
     <div class="form-group"><label>Option C (optional)</label><input id="ppC" class="form-control" maxlength="60" placeholder="No — keep it private"></div>
@@ -107,7 +107,7 @@ export function savePulsePoll() {
   state.pulsePolls = state.pulsePolls || [];
   state.pulsePolls.unshift({ id: "poll_" + Date.now(), q, options: opts, votes: opts.map(() => 0), closesAt: cleanInput(g("ppWhen") || "soon", 30), active: true });
   persist();
-  addNotification("SUG Official", "New Campus Poll: " + q, "<i class=&quot;ph-duotone ph-chart-bar&quot;></i> New SUG Poll");
+  addNotification("Director of Academics", "New Campus Poll: " + q, "New Campus Poll");
   Sound.chime(); toast(" Poll published to all students");
   refreshInfoSurface("polls");
 }
@@ -147,24 +147,7 @@ export function pulseVolunteers() {
     </div>`).join("") || '<p style="color:var(--text-muted);font-size:12px;padding:12px 4px">No events on the board need volunteers right now — check back before the next campus night.</p>'}`, false);
 }
 
-export function openPulseRights() {
-  Sound.tone(540, .04);
-  const rights = [
-    ["<i class=&quot;ph-duotone ph-bank&quot;></i> Access to the SUG Secretariat", "Any student can walk into the SUG Secretariat at the SUB Complex, Gwagwalada Main Campus, Mon–Fri 9:00 AM–5:00 PM for grievances, appeals and welfare issues."],
-    ["📋 Dues & Receipts", "Every SUG dues payment MUST come with a receipt. Lost it? You are entitled to a duplicate within 48 hours."],
-    ["<i class=&quot;ph-duotone ph-scales&quot;></i> Senate Appeals & Suspension Letters", "Faculty results, suspension letters and expulsion notices can be appealed to Senate with SUG assistance. Bring your ID and any documents."],
-    ["🆘 Emergency Welfare Fund", "Destitute or stranded students can apply for confidential emergency assistance through the SUG Welfare Officer — free and discreet."],
-    ["<i class=&quot;ph-duotone ph-megaphone&quot;></i> Right to Assemble", "Students may peacefully assemble without prior permission. Meetings, rallies and student publications are protected."],
-    ["<i class=&quot;ph-duotone ph-chart-bar&quot;></i> Vote & Be Voted", "Any bonafide full-time student can contest SUG elections. Nomination forms are free and available at the Secretariat."]
-  ];
-  openModal(`${modalHead("<i class=&quot;ph-duotone ph-scales&quot;></i> Know Your SUG Rights", "ph-scales")}
-    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">The Student Union Government exists to protect you — pocket constitution edition:</p>
-    ${rights.map(x => `<div style="background:var(--bg-solid);border:1px solid var(--line-border);border-radius:9px;padding:9px 11px;margin-bottom:7px;font-size:11.5px"><strong style="color:var(--em);display:block;margin-bottom:2px">${x[0]}</strong><span style="color:var(--text-sub);line-height:1.5">${x[1]}</span></div>`).join("")}
-    <a class="btn-amber wide-btn" style="height:40px;text-decoration:none;margin-top:4px" href="mailto:${SUPPORT_EMAIL}?subject=SUG%20Complaint%20%26%20Rights%20Inquiry"><i class="ph-bold ph-envelope-simple"></i><span>File an Official Complaint to SUG / De-Ade</span></a>`, false);
-}
-
 let pulseStripTimer = null;
-
 function centerOffsetOf(strip, i) {
   const el = strip && strip.children[i]; if (!el) return 0;
   return Math.max(0, Math.round(el.offsetLeft + el.offsetWidth / 2 - strip.clientWidth / 2));
@@ -272,7 +255,7 @@ document.addEventListener("click", e => {
 }, true);
 
 function isSugOfficialEvent(ev) {
-  return !!(ev && (ev.isSugOfficial || ev.id === "e2" || ev.creatorId === "usr_sug" || (ev.creatorEmail && ev.creatorEmail.toLowerCase() === "sug@de-ade.app") || /sug/i.test(ev.tag || "")));
+  return !!(ev && (ev.isSugOfficial || ev.creatorId === "usr_academics" || ev.creatorId === "usr_sug" || (ev.creatorEmail && (ev.creatorEmail.toLowerCase() === "academics@de-ade.app" || ev.creatorEmail.toLowerCase() === "sug@de-ade.app")) || /^official$/i.test(ev.tag || "")));
 }
 
 function toLocalDateTime(ts) {
@@ -296,7 +279,7 @@ function renderEventCard(ev) {
   let ribbon;
   if (ev.hiddenByAdmin && isAdmin()) ribbon = `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5"> HIDDEN (SHADOW)</span>`;
   else if (ev.expired) ribbon = `<span class="discount-ribbon" style="background:#1F2937;color:#D1D5DB;border:1px solid #4B5563">⏳ EXPIRED</span>`;
-  else if (showPartnerBrand) ribbon = `<span class="discount-ribbon" style="background:linear-gradient(135deg,#F59E0B,#EA580C);color:#241300;border:1px solid #FFF"> SUG OFFICIAL · PINNED</span>`;
+  else if (showPartnerBrand) ribbon = `<span class="discount-ribbon" style="background:linear-gradient(135deg,#F59E0B,#EA580C);color:#241300;border:1px solid #FFF"> OFFICIAL · PINNED</span>`;
   else {
     const label = esc(ev.tagText || ev.category || ev.tag || "Educational");
     ribbon = accent
@@ -343,8 +326,8 @@ function renderSugTicker() {
   const slides = sugTickerSlides().filter(s => s && s.img);
   if (!slides.length) return "";
   const canPost = canPostPulse();
-  const one = slides.map(s => `<div class="sug-ticker-slide" data-act="sug-slide-detail" data-s="${esc(s.id)}" title="${esc(s.title || "SUG Spotlight")}">
-      <img src="${esc(s.img)}" alt="${esc(s.title || "SUG Spotlight")}" loading="lazy" onerror="this.onerror=null;this.src='icon.jpg'">
+  const one = slides.map(s => `<div class="sug-ticker-slide" data-act="sug-slide-detail" data-s="${esc(s.id)}" title="${esc(s.title || "Official Spotlight")}">
+      <img src="${esc(s.img)}" alt="${esc(s.title || "Official Spotlight")}" loading="lazy" onerror="this.onerror=null;this.src='icon.jpg'">
       <span class="sug-ticker-shade"></span>
       <span class="sug-ticker-body">
         ${s.kicker ? `<span class="sug-ticker-kicker">${esc(s.kicker)}</span>` : ""}
@@ -354,15 +337,15 @@ function renderSugTicker() {
       ${canPost ? `<button type="button" class="sug-ticker-del" data-act="sug-slide-del" data-s="${esc(s.id)}" title="Delete this slide">✕</button>` : ""}
     </div>`).join("");
   const dur = Math.max(28, slides.length * 15);
-  return `<div class="sug-ticker" style="--ticker-dur:${dur}s" aria-label="SUG Spotlight banner">
+  return `<div class="sug-ticker" style="--ticker-dur:${dur}s" aria-label="Official Spotlight banner">
     <div class="sug-ticker-viewport"><div class="sug-ticker-track">${one}${one}</div></div>
-    ${canPost ? `<div style="display:flex;justify-content:flex-end;gap:6px;padding:6px 8px;border-top:1px solid rgba(245,158,11,.25)"><button type="button" class="btn-amber" style="height:28px;padding:0 10px;font-size:10px" data-act="sug-slide-add"><i class="ph-bold ph-plus-circle"></i><span>Add SUG Slide (16:9)</span></button></div>` : ""}
+    ${canPost ? `<div style="display:flex;justify-content:flex-end;gap:6px;padding:6px 8px;border-top:1px solid rgba(245,158,11,.25)"><button type="button" class="btn-amber" style="height:28px;padding:0 10px;font-size:10px" data-act="sug-slide-add"><i class="ph-bold ph-plus-circle"></i><span>Add Official Spotlight Slide (16:9)</span></button></div>` : ""}
   </div>`;
 }
 
 export function openSugSlideCreator() {
-  if (!canPostPulse()) { Sound.err(); toast("SUG or Admin sign-in required"); return; }
-  openModal(`${modalHead("Add SUG Spotlight (Full Event Details)", "ph-megaphone")}
+  if (!canPostPulse()) { Sound.err(); toast("Director of Academics or Admin sign-in required"); return; }
+  openModal(`${modalHead("Add Official Spotlight (Full Event Details)", "ph-megaphone")}
     <p style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px">Fill in the details like a campus event — students will open this as a <b>full page</b> inside the app (same tab) with arrows to swipe through spotlights.</p>
     <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px">
       <div class="form-group"><label>Headline / Event Title</label><input id="sugSlideTitle" class="form-control" maxlength="90" placeholder="e.g. Convocation 2026 — Registration Now Open"></div>
@@ -421,13 +404,13 @@ export function renderSpotlightPage(sid) {
     <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
       <button type="button" class="store-float-btn" data-act="sug-slide-back" style="position:static"><i class="ph-bold ph-arrow-left"></i><span>Back</span></button>
       <div style="flex:1;min-width:0">
-        <div style="font-weight:800;font-size:13px">SUG Spotlight</div>
+        <div style="font-weight:800;font-size:13px">Official Spotlight</div>
         <div style="font-size:10px;color:var(--text-muted)">${idx + 1} of ${slides.length}</div>
       </div>
       ${canPostPulse() ? `<button type="button" class="btn-amber" style="height:30px;padding:0 10px;font-size:10px" data-act="sug-slide-add"><i class="ph-bold ph-plus-circle"></i><span>Add Slide</span></button>` : ""}
     </div>
     <div style="position:relative;border-radius:16px;overflow:hidden;border:1.5px solid rgba(245,158,11,.5);background:#07140C;margin-bottom:10px">
-      <img src="${esc(s.img)}" alt="${esc(s.title || "SUG Spotlight")}" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block" onerror="this.onerror=null;this.src='icon.jpg'">
+      <img src="${esc(s.img)}" alt="${esc(s.title || "Official Spotlight")}" style="width:100%;aspect-ratio:16/9;object-fit:cover;display:block" onerror="this.onerror=null;this.src='icon.jpg'">
       ${s.kicker ? `<span style="position:absolute;top:12px;left:12px;font-size:9px;font-weight:800;letter-spacing:1.2px;color:#241300;background:var(--amber);padding:3px 10px;border-radius:99px;text-transform:uppercase">${esc(s.kicker)}</span>` : ""}
       ${slides.length > 1 ? `
       <button type="button" data-act="sug-slide-jump" data-s="${esc(prevId)}" aria-label="Previous" title="Previous" style="position:absolute;left:10px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(6,25,15,.72);color:#fff;font-size:20px;cursor:pointer;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(4px)"><i class="ph-bold ph-caret-left"></i></button>
@@ -439,7 +422,7 @@ export function renderSpotlightPage(sid) {
         ${s.kicker ? `<span class="gps-verified-pill"><i class="ph-fill ph-tag"></i> ${esc(s.kicker)}</span>` : "<span></span>"}
         ${price ? `<span style="font-size:15px;font-weight:800;color:var(--amber)">${esc(price)}</span>` : ""}
       </div>
-      <h2 style="font-size:20px;font-weight:800;line-height:1.22;margin-bottom:10px">${esc(s.title || "Untitled SUG Spotlight")}</h2>
+      <h2 style="font-size:20px;font-weight:800;line-height:1.22;margin-bottom:10px">${esc(s.title || "Untitled Official Spotlight")}</h2>
       ${hasMeta ? `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:12px">
         ${date ? `<div style="background:var(--bg-elevated);border:1px solid var(--line-border);padding:8px 10px;border-radius:8px"><div style="color:var(--text-muted);font-weight:700;font-size:10px">EVENT DATE</div><div style="font-weight:800;margin-top:2px">${esc(date)}</div></div>` : ""}
         ${time ? `<div style="background:var(--bg-elevated);border:1px solid var(--line-border);padding:8px 10px;border-radius:8px"><div style="color:var(--text-muted);font-weight:700;font-size:10px">EVENT TIME</div><div style="font-weight:800;color:var(--amber);margin-top:2px">⏰ ${esc(time)}</div></div>` : ""}
@@ -461,14 +444,15 @@ export function renderEvents() {
   const mineCount = visibleEvents.filter(canManageEvent).length;
   const allowPartnerPost = canPostPulse();
   const showPartnersUi = allowPartnerPost;
+  const officialFilter = state.eventCategoryFilter === "Official" || state.eventCategoryFilter === "SUG Official";
   const cats = showPartnersUi
-    ? ((state.currentUser || mineCount > 0) ? ["All", "SUG Official", "My Events"].concat(EVENT_CATEGORIES) : ["All", "SUG Official"].concat(EVENT_CATEGORIES))
+    ? ((state.currentUser || mineCount > 0) ? ["All", "Official", "My Events"].concat(EVENT_CATEGORIES) : ["All", "Official"].concat(EVENT_CATEGORIES))
     : ((state.currentUser || mineCount > 0) ? ["All", "My Events"].concat(EVENT_CATEGORIES) : ["All"].concat(EVENT_CATEGORIES));
   const isSugEvent = isSugOfficialEvent;
   const sortedEvents = visibleEvents.slice().sort((a, b) => (isSugEvent(b) ? 1 : 0) - (isSugEvent(a) ? 1 : 0));
   const filtered = sortedEvents.filter(ev => {
     if (state.eventCategoryFilter === "All") return true;
-    if (state.eventCategoryFilter === "SUG Official") return isSugEvent(ev);
+    if (officialFilter) return isSugEvent(ev);
     if (state.eventCategoryFilter === "My Events") return canManageEvent(ev);
     return (ev.category || "Educational") === state.eventCategoryFilter;
   });
@@ -485,23 +469,27 @@ export function renderEvents() {
     return `<button type="button" class="pulse-ad" data-act="event" data-e="${ev.id}">
       <img class="pulse-ad-img" src="${esc(ev.photoUrl)}" alt="${esc(ev.title)}" loading="lazy" onerror="this.onerror=null;this.src='https://images.unsplash.com/photo-1574629810360-7efbbe195018?auto=format&fit=crop&w=800&q=70'">
       <span class="pulse-ad-shade"></span>
-      <span class="pulse-ad-tag">${sug ? "SUG OFFICIAL" : esc(ev.category || "EVENT")}</span>
+      <span class="pulse-ad-tag">${sug ? "OFFICIAL" : esc(ev.category || "EVENT")}</span>
       ${viewCount > 0 ? `<span class="pulse-ad-views"><i class="ph-fill ph-eye"></i> ${fmtViews(viewCount)}</span>` : ""}
       <span class="pulse-ad-body">
         <span class="pulse-ad-title">${esc(ev.title)}</span>
         <span class="pulse-ad-meta"><i class="ph-bold ph-calendar-blank"></i> ${esc(ev.date)}${ev.time ? " · " + esc(ev.time) : ""}</span>
       </span>
     </button>`;
-  }).join("") : `<p style="color:#B0C4B7;font-size:12px;padding:14px 4px;text-align:center">No featured SUG events yet.</p>`;
+  }).join("") : `<p style="color:#B0C4B7;font-size:12px;padding:14px 4px;text-align:center">No official campus updates yet.</p>`;
   const dots = stripSource.map((_, i) => `<button type="button" class="pulse-dot${i === 0 ? " active" : ""}" data-act="pulse-dot" data-i="${i}" aria-label="Slide ${i + 1}"></button>`).join("");
+  const partnerBanner = `<div class="pulse-partner-banner reveal">
+    <strong>In partnership with the Director of Academics</strong>
+    <em>In collaboration with the Chief Media Officer for the SUG Director of Academics</em>
+  </div>`;
   const hero = showPartnersUi ? `<section class="pulse-hero pulse-hero-v2">
-    <span class="pulse-hero-kicker"><i class="ph-fill ph-seal-check"></i> STUDENT UNION GOVERNMENT · UNIVERSITY OF ABUJA</span>
-    <div class="pulse-hero-crest">SUG</div>
-    <h2>The Official Voice of the<br>UniAbuja <em>Student Body</em></h2>
+    <span class="pulse-hero-kicker"><i class="ph-fill ph-seal-check"></i> DIRECTOR OF ACADEMICS · UNIVERSITY OF ABUJA</span>
+    <div class="pulse-hero-crest">DA</div>
+    <h2>Official Campus Updates &amp;<br>Academic <em>Announcements</em></h2>
     <div class="pulse-hero-rule"><span></span>✦<span></span></div>
     <div class="pulse-hero-foot">
-      <span><i class="ph-duotone ph-bank"></i> SUG Secretariat · SUB Complex, Gwagwalada Main Campus</span>
-      <button type="button" style="color:var(--amber);font-weight:800;font-size:10px;text-decoration:underline;cursor:pointer" data-act="open-sug-page">Open SUG Hub →</button>
+      <span><i class="ph-duotone ph-bank"></i> Office of the Director of Academics · University of Abuja</span>
+      <button type="button" style="color:var(--amber);font-weight:800;font-size:10px;text-decoration:underline;cursor:pointer" data-act="open-sug-page">Open Official Hub →</button>
     </div>
     <div class="pulse-inhero">
       <button type="button" class="pulse-arrow pulse-arrow-left" data-act="pulse-arrow" data-dir="-1" aria-label="Previous events"><i class="ph-bold ph-caret-left"></i></button>
@@ -511,17 +499,17 @@ export function renderEvents() {
     </div>
   </section>` : "";
   const nextSug = sugEvents.length ? sugEvents[0] : null;
-  const officialTop = nextSug && state.eventCategoryFilter !== "SUG Official" ? `<section class="store-profile-card reveal" style="border-radius:16px;border:1.5px solid var(--amber);overflow:hidden;margin:2px 0 10px;box-shadow:0 10px 34px rgba(245,158,11,.22)">
+  const officialTop = nextSug && state.eventCategoryFilter !== "Official" && state.eventCategoryFilter !== "SUG Official" ? `<section class="store-profile-card reveal" style="border-radius:16px;border:1.5px solid var(--amber);overflow:hidden;margin:2px 0 10px;box-shadow:0 10px 34px rgba(245,158,11,.22)">
     <div class="store-cover-banner" style="height:118px;position:relative;background:linear-gradient(140deg,#06190F 0%,#10301F 46%,#06190F 100%)">
-      <span aria-hidden="true" style="position:absolute;right:8px;bottom:-22px;font-weight:900;font-size:118px;letter-spacing:-5px;color:rgba(245,158,11,.17);line-height:1;user-select:none">SUG</span>
+      <span aria-hidden="true" style="position:absolute;right:8px;bottom:-22px;font-weight:900;font-size:118px;letter-spacing:-5px;color:rgba(245,158,11,.17);line-height:1;user-select:none">DA</span>
       <div class="store-cover-topbar">
-        <span class="gps-verified-pill" style="background:rgba(6,25,15,.92);border:1px solid rgba(52,211,153,.5)"><i class="ph-duotone ph-bank" style="color:var(--em)"></i> STUDENT UNION GOVERNMENT</span>
+        <span class="gps-verified-pill" style="background:rgba(6,25,15,.92);border:1px solid rgba(52,211,153,.5)"><i class="ph-duotone ph-bank" style="color:var(--em)"></i> DIRECTOR OF ACADEMICS</span>
         <button class="store-float-btn amber" style="height:30px;padding:0 12px;font-size:10.5px" data-act="open-sug-page"><i class="ph-bold ph-arrow-right"></i><span>View Details</span></button>
       </div></div>
     <div class="store-hero-center" style="padding:0 14px 14px;position:relative">
-      <div class="store-big-avatar" style="width:98px;height:98px;margin-top:-49px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#FDE68A,#F59E0B 58%,#92400E);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;letter-spacing:3px;padding-left:3px;color:#241300;border:3px solid #FFFDF5;box-shadow:0 8px 30px rgba(245,158,11,.5)">SUG</div>
-      <div class="store-center-name" style="font-size:19.5px"><span>Student Union Government</span><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:19px"></i></div>
-      <div class="store-center-meta" style="margin-bottom:8px">The Official Voice of the UniAbuja Student Body</div>
+      <div class="store-big-avatar" style="width:98px;height:98px;margin-top:-49px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#FDE68A,#F59E0B 58%,#92400E);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:22px;letter-spacing:3px;padding-left:3px;color:#241300;border:3px solid #FFFDF5;box-shadow:0 8px 30px rgba(245,158,11,.5)">DA</div>
+      <div class="store-center-name" style="font-size:19.5px"><span>Director of Academics</span><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:19px"></i></div>
+      <div class="store-center-meta" style="margin-bottom:8px">Official academic updates and campus announcements</div>
       <button type="button" data-act="event" data-e="${nextSug.id}" style="cursor:pointer;width:100%;max-width:460px;background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(52,211,153,.14));border:1.5px dashed var(--amber);border-radius:9px;padding:8px 10px;margin-bottom:9px;text-align:center;display:block">
         <span style="font-size:9.5px;font-weight:800;color:var(--amber);text-transform:uppercase;display:block"><i class="ph-fill ph-fire"></i> Next Official Event — Tap for Details</span>
         <b style="font-size:13.5px;color:var(--text-main);display:block;margin-top:2px">${esc(nextSug.title)}</b>
@@ -529,35 +517,36 @@ export function renderEvents() {
       </button>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:460px">
         <button class="btn-amber" style="height:38px;font-size:11.5px" data-act="event" data-e="${nextSug.id}"><i class="ph-bold ph-confetti"></i><span>View Official Event</span></button>
-        <button class="btn-emerald-outline" style="height:38px;font-size:11.5px" data-act="open-sug-page"><i class="ph-bold ph-seal-check"></i><span>SUG Hub →</span></button>
+        <button class="btn-emerald-outline" style="height:38px;font-size:11.5px" data-act="open-sug-page"><i class="ph-bold ph-seal-check"></i><span>Official Hub →</span></button>
       </div>
     </div></section>` : "";
   const belowPartnersArea = `<div class="market-control-bar" style="margin-top:10px">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
       <div style="min-width:0">
         <strong style="font-size:15px;display:block"><i class="ph-duotone ph-confetti"></i> Student &amp; Campus Events</strong>
-        <span style="font-size:11.5px;color:var(--text-muted)">Post your own student event, departmental mixer, show, or tutorial right under the SUG spotlight.</span>
+        <span style="font-size:11.5px;color:var(--text-muted)">Post your own student event, departmental mixer, show, or tutorial right under the official spotlight.</span>
       </div>
       <div style="display:flex;gap:6px;flex-wrap:wrap">
-        <button type="button" class="btn-emerald-outline" style="height:36px;padding:0 12px;font-size:11px" data-act="open-sug-page"><i class="ph-bold ph-megaphone-simple"></i><span>SUG Hub →</span></button>
+        <button type="button" class="btn-emerald-outline" style="height:36px;padding:0 12px;font-size:11px" data-act="open-sug-page"><i class="ph-bold ph-megaphone-simple"></i><span>Official Hub →</span></button>
       </div>
     </div>
     <div class="pg-chips">
-      <button class="pg-chip" data-act="pulse-notices-open"><i class="ph-bold ph-megaphone-simple"></i><span>SUG Circulars</span><b>${notices.length}</b></button>
+      <button class="pg-chip" data-act="pulse-notices-open"><i class="ph-bold ph-megaphone-simple"></i><span>Official Circulars</span><b>${notices.length}</b></button>
       <button class="pg-chip" data-act="pulse-polls-open"><i class="ph-bold ph-chart-bar"></i><span>Polls</span><b>${pollsOpen.length}</b></button>
       <button class="pg-chip" data-act="pulse-volunteers"><i class="ph-bold ph-hand-palm"></i><span>Volunteer</span><b>${volunteerAsking}</b></button>
-      <button class="pg-chip" data-act="pulse-rights"><i class="ph-bold ph-scales"></i><span>Campus Rights</span></button>
     </div>
-    <div class="smart-row">${cats.map(c => `<button class="filter-pill ${state.eventCategoryFilter === c ? "active" : ""}" data-act="ev-cat" data-cat="${esc(c)}">${c === "All" ? "All Events (" + studentAndCampusEvents.length + ")" : (c === "SUG Official" ? "SUG Featured (" + sugEvents.length + ")" : (c === "My Events" ? "My Events (" + mineCount + ")" : c))}</button>`).join("")}</div>
+    <div class="smart-row">${cats.map(c => `<button class="filter-pill ${state.eventCategoryFilter === c ? "active" : ""}" data-act="ev-cat" data-cat="${esc(c)}">${c === "All" ? "All Events (" + studentAndCampusEvents.length + ")" : (c === "Official" ? "Official (" + sugEvents.length + ")" : (c === "My Events" ? "My Events (" + mineCount + ")" : c))}</button>`).join("")}</div>
   </div>
   <div style="margin:8px 2px 6px;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <strong style="font-size:13.5px"><i class="ph-bold ph-calendar"></i> ${state.eventCategoryFilter === "All" ? "Students &amp; Campus Events (" + studentAndCampusEvents.length + ")" : esc(state.eventCategoryFilter === "SUG Official" ? "SUG Featured Events" : state.eventCategoryFilter) + " (" + filtered.length + ")"}</strong>
+    <strong style="font-size:13.5px"><i class="ph-bold ph-calendar"></i> ${state.eventCategoryFilter === "All" ? "Students &amp; Campus Events (" + studentAndCampusEvents.length + ")" : esc(officialFilter ? "Official Updates" : state.eventCategoryFilter) + " (" + filtered.length + ")"}</strong>
   </div>
   <div class="temu-grid" id="pulseGrid">${cards || `<div style="grid-column:1/-1;text-align:center;padding:24px 12px;background:rgba(6,25,15,.6);border:1px dashed rgba(245,158,11,.4);border-radius:12px"><div style="font-weight:800;font-size:13.5px;color:#E8F0E8;margin-bottom:8px">No events in this category yet</div><button type="button" class="btn-amber" data-act="create-event"><i class="ph-bold ph-plus-circle"></i><span>+ Create the First Event</span></button></div>`}</div>
-  <div style="display:flex;justify-content:center;margin:13px 2px 2px">
-    <button type="button" class="btn-amber wide-btn" style="max-width:480px;height:46px;font-size:13px;border-radius:12px" data-act="create-event"><i class="ph-bold ph-plus-circle"></i><span>+ Create Event</span></button>
+  `;
+  const stickyCreate = `<div class="pulse-sticky-create">
+    <div><strong>Pulse Events</strong><span>Official updates, circulars &amp; student events</span></div>
+    <button type="button" class="btn-amber" style="height:34px;padding:0 12px;font-size:11px" data-act="create-event"><i class="ph-bold ph-plus-circle"></i><span>+ Create Event</span></button>
   </div>`;
-  return `<div class="pulse-shell">${hero}${officialTop}${renderSugTicker()}${belowPartnersArea}</div>`;
+  return `<div class="pulse-shell">${partnerBanner}${hero}${officialTop}${renderSugTicker()}${stickyCreate}${belowPartnersArea}</div>`;
 }
 
 export function renderSugPage() {
@@ -577,7 +566,7 @@ export function renderSugPage() {
         ${canPost ? `<button type="button" class="close-btn" style="flex-shrink:0" data-act="pulse-notice-del" data-n="${n.id}" title="Delete circular">✕</button>` : ""}
       </div>
       <p>${esc(n.body)}</p>
-      <div style="font-size:9.5px;color:var(--text-muted);margin-top:6px">${esc(n.by || "SUG Executive Council")} · ${new Date(n.at || Date.now()).toLocaleDateString()}</div>
+      <div style="font-size:9.5px;color:var(--text-muted);margin-top:6px">${esc(n.by || "Director of Academics Office")} · ${new Date(n.at || Date.now()).toLocaleDateString()}</div>
     </div>`).join("");
   const pollCards = polls.map(p => {
     if (!p) return "";
@@ -601,36 +590,36 @@ export function renderSugPage() {
   }).join("");
   return `<div class="store-profile-card reveal" style="border-radius:16px;border:1.5px solid var(--amber);overflow:hidden;margin-bottom:10px;box-shadow:0 10px 34px rgba(245,158,11,.25)">
     <div class="store-cover-banner" style="height:118px;position:relative;background:linear-gradient(140deg,#06190F 0%,#10301F 46%,#06190F 100%)">
-      <span aria-hidden="true" style="position:absolute;right:8px;bottom:-22px;font-weight:900;font-size:120px;letter-spacing:-5px;color:rgba(245,158,11,.17);line-height:1;user-select:none">SUG</span>
+      <span aria-hidden="true" style="position:absolute;right:8px;bottom:-22px;font-weight:900;font-size:120px;letter-spacing:-5px;color:rgba(245,158,11,.17);line-height:1;user-select:none">DA</span>
       <div class="store-cover-topbar">
-        <span class="gps-verified-pill" style="background:rgba(6,25,15,.92);border:1px solid rgba(52,211,153,.5)"><i class="ph-duotone ph-bank" style="color:var(--em)"></i> STUDENT UNION GOVERNMENT · UNIVERSITY OF ABUJA</span>
+        <span class="gps-verified-pill" style="background:rgba(6,25,15,.92);border:1px solid rgba(52,211,153,.5)"><i class="ph-duotone ph-bank" style="color:var(--em)"></i> DIRECTOR OF ACADEMICS · UNIVERSITY OF ABUJA</span>
         <button class="store-float-btn" style="height:29px;padding:0 10px;font-size:10.5px" data-act="tab" data-tab="events"><i class="ph-bold ph-arrow-left"></i><span>Back to Pulse</span></button>
       </div></div>
     <div class="store-hero-center" style="padding:0 12px 12px;position:relative">
-      <div class="store-big-avatar" style="width:98px;height:98px;margin-top:-49px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#FDE68A,#F59E0B 58%,#92400E);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;letter-spacing:2.5px;padding-left:2.5px;color:#241300;border:3px solid #FFFDF5;box-shadow:0 8px 30px rgba(245,158,11,.5)">SUG</div>
-      <div class="store-center-name" style="font-size:19px"><span>Student Union Government</span><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:18px"></i></div>
-      <div class="store-center-meta" style="margin-bottom:6px">The Official Voice of the UniAbuja Student Body</div>
+      <div class="store-big-avatar" style="width:98px;height:98px;margin-top:-49px;border-radius:50%;background:radial-gradient(circle at 50% 30%,#FDE68A,#F59E0B 58%,#92400E);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:21px;letter-spacing:2.5px;padding-left:2.5px;color:#241300;border:3px solid #FFFDF5;box-shadow:0 8px 30px rgba(245,158,11,.5)">DA</div>
+      <div class="store-center-name" style="font-size:19px"><span>Director of Academics</span><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:18px"></i></div>
+      <div class="store-center-meta" style="margin-bottom:6px">Official academic updates and campus announcements</div>
 
 
       ${canPost ? `<div style="width:100%;max-width:460px;background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(52,211,153,.14));border:1.5px dashed var(--amber);border-radius:9px;padding:8px 10px;margin-bottom:9px;text-align:center">
         <div style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class="ph-fill ph-fire"></i> Post Your Own Event — Free Forever</div>
-        <div style="font-size:12px;font-weight:700;margin-top:1px">Any signed-in student can publish · SUG pins official events to the top of Pulse</div></div>
+        <div style="font-size:12px;font-weight:700;margin-top:1px">Any signed-in student can publish · the Director of Academics pins official updates to the top of Pulse</div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:460px">
         <button class="btn-amber" style="height:36px;font-size:11.5px" data-act="create-event"><i class="ph-bold ph-plus-circle"></i><span>+ Create Event</span></button>
         <button class="btn-emerald-outline" style="height:36px;font-size:11.5px" data-act="pulse-poll-new"><i class="ph-bold ph-megaphone-simple"></i><span>+ Poll</span></button></div>` : `<a class="btn-emerald-outline wide-btn" style="height:40px;text-decoration:none;font-size:12px" href="#sugNotices"><i class="ph-bold ph-megaphone-simple"></i><span>Read Official Circulars</span></a>`}
     </div></div>
     ${renderSugTicker()}
     <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;padding:0 2px">
-      <strong style="font-size:13px"><i class="ph-duotone ph-package"></i> SUG Hub Sections</strong><span style="font-size:10.5px;color:var(--em);font-weight:700">4 dedicated spaces</span></div>
+      <strong style="font-size:13px"><i class="ph-duotone ph-package"></i> Official Hub Sections</strong><span style="font-size:10.5px;color:var(--em);font-weight:700">4 dedicated spaces</span></div>
     <div class="study-square-grid">
       <a class="study-square-box reveal" href="#sugSpotlight" style="text-decoration:none;color:inherit">
         <span class="study-square-badge">${sugEvents.length} Pinned</span>
         <div class="study-square-icon" style="background:rgba(245,158,11,.16);border:1.5px solid var(--amber);color:var(--amber)"><i class="ph-duotone ph-confetti"></i></div>
-        <div class="study-square-title">Official Spotlight</div><div class="study-square-sub">Pinned SUG &amp; official events</div></a>
+        <div class="study-square-title">Official Spotlight</div><div class="study-square-sub">Pinned official updates</div></a>
       <a class="study-square-box reveal" href="#sugNotices" style="text-decoration:none;color:inherit">
         <span class="study-square-badge">${notices.length} Circulars</span>
         <div class="study-square-icon" style="background:rgba(236,72,153,.16);border:1.5px solid #F472B6;color:#F472B6"><i class="ph-duotone ph-megaphone-simple"></i></div>
-        <div class="study-square-title">SUG Circulars</div><div class="study-square-sub">Verified announcements &amp; updates</div></a>
+        <div class="study-square-title">Official Circulars</div><div class="study-square-sub">Verified announcements &amp; updates</div></a>
       <a class="study-square-box reveal" href="#sugPolls" style="text-decoration:none;color:inherit">
         <span class="study-square-badge">${openPolls} Open</span>
         <div class="study-square-icon" style="background:rgba(56,189,248,.16);border:1.5px solid #38BDF8;color:#38BDF8"><i class="ph-duotone ph-chart-bar"></i></div>
@@ -642,13 +631,13 @@ export function renderSugPage() {
     </div>
 
     <div class="sug-sec" id="sugSpotlight" style="scroll-margin-top:76px">
-      <h3><i class="ph-fill ph-seal-check" style="color:var(--amber)"></i> SUG Official Spotlight</h3>
-      <span class="sug-sec-note">PINNED FIRST · SUG</span>
+      <h3><i class="ph-fill ph-seal-check" style="color:var(--amber)"></i> Official Spotlight</h3>
+      <span class="sug-sec-note">PINNED FIRST · OFFICIAL</span>
     </div>
-    ${sugEvents.length ? `<div class="temu-grid">${sugEvents.map(renderEventCard).join("")}</div>` : `<div class="sug-empty">No SUG-pinned official events right now.<br>Tap <b>+ Create Event</b> to publish.</div>`}
+    ${sugEvents.length ? `<div class="temu-grid">${sugEvents.map(renderEventCard).join("")}</div>` : `<div class="sug-empty">No official updates pinned right now.<br>Tap <b>+ Create Event</b> to publish.</div>`}
 
     <div class="sug-sec" id="sugNotices" style="scroll-margin-top:76px">
-      <h3><i class="ph-fill ph-megaphone-simple" style="color:var(--amber)"></i> SUG Circulars &amp; Notices</h3>
+      <h3><i class="ph-fill ph-megaphone-simple" style="color:var(--amber)"></i> Official Circulars &amp; Notices</h3>
       ${canPost ? `<button class="btn-emerald-outline" style="height:30px;padding:0 10px;font-size:11px" data-act="pulse-notice-new"><i class="ph-bold ph-plus-circle"></i><span>+ Publish Circular</span></button>` : ""}
     </div>
     ${noticeCards || '<div class="sug-empty">No circulars published yet.</div>'}
@@ -689,7 +678,7 @@ export function openEventDetail(eid) {
         <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">
           <span class="gps-verified-pill"><i class="ph-fill ph-tag"></i> ${esc(ev.category || ev.tag)}</span>
           ${manage || ev.showViews !== false ? `<span class="gps-verified-pill" style="background:rgba(245,158,11,.16);color:var(--amber);border-color:var(--amber)">${Number(ev.views).toLocaleString()} Views</span>` : ""}
-          ${manage ? '<span class="role-badge admin"><i class=&quot;ph-fill ph-crown&quot;></i> Official Publisher</span>' : ""}</div>
+          ${manage ? '<span class="role-badge admin"><i class=\'ph-fill ph-crown\'></i> Official Publisher</span>' : ""}</div>
         <span style="font-size:15px;font-weight:800;color:var(--amber)">${esc(ev.price)}</span></div>
       <h2 style="font-size:19px;font-weight:800;line-height:1.22;margin-bottom:8px">${esc(ev.title)}</h2>
       <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:12px">
@@ -724,7 +713,7 @@ export function setReminder(eid) {
   if (!requireAuth(() => setReminder(eid), "set an event reminder")) return;
   const ev = state.events.find(x => x.id === eid); if (!ev) return;
   Sound.chime();
-  addNotification("De-Ade Pulse Reminder", `Reminder set for "${ev.title}" (${ev.date} · ${ev.time || "TBA"} at ${ev.venue}).`, "<i class=&quot;ph-duotone ph-confetti&quot;></i> Pulse Event Reminder Set!");
+  addNotification("De-Ade Pulse Reminder", `Reminder set for "${ev.title}" (${ev.date} · ${ev.time || "TBA"} at ${ev.venue}).`, "<i class=\'ph-duotone ph-confetti\'></i> Pulse Event Reminder Set!");
 }
 
 export function openEventEditor(existing) {
@@ -749,9 +738,9 @@ export function openEventEditor(existing) {
   const curExpiryKind = isEdit ? (existing.expiryKind || (existing.expiresAt ? "custom" : "never")) : "never";
   const curExpiryMode = isEdit ? (existing.expiryMode || "hide") : "hide";
   const customDt = isEdit && existing.expiresAt ? toLocalDateTime(existing.expiresAt) : "";
-  const isSugPinned = isEdit ? !!(existing.isSugOfficial || existing.id === "e2") : canPostPulse();
+  const isSugPinned = isEdit ? !!existing.isSugOfficial : canPostPulse();
   const phone = isEdit ? (existing.organizerPhone || DEFAULT_ORDER_WA) : ((state.currentUser && state.currentUser.phone) || DEFAULT_ORDER_WA);
-  openModal(`${modalHead(isEdit ? "Edit Campus Event" : (canPostPulse() ? "Publish SUG / Campus Event" : "Create Student / Campus Event"), "ph-confetti")}
+  openModal(`${modalHead(isEdit ? "Edit Campus Event" : (canPostPulse() ? "Publish Official / Campus Event" : "Create Student / Campus Event"), "ph-confetti")}
     <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap">
       <img id="evPhotoPreview" src="${esc(isEdit ? existing.photoUrl : DEFAULT_FLYER)}" style="width:70px;height:88px;border-radius:10px;object-fit:cover;border:1.5px solid var(--amber);background:#07140C">
       <div style="flex:1;min-width:180px">
@@ -763,13 +752,13 @@ export function openEventEditor(existing) {
           <option value="auto" ${curRatio === "auto" ? "selected" : ""}>📐 Original Full Flyer Size (No Crop)</option>
           <option value="4/5" ${curRatio === "4/5" ? "selected" : ""}>📱 Portrait Poster Flyer (4:5)</option>
           <option value="1/1" ${curRatio === "1/1" ? "selected" : ""}>⬛ Square Flyer (1:1)</option>
-          <option value="16/9" ${curRatio === "16/9" ? "selected" : ""}><i class=&quot;ph-duotone ph-image&quot;></i> Landscape Banner (16:9)</option></select></div></div>
+          <option value="16/9" ${curRatio === "16/9" ? "selected" : ""}><i class=\'ph-duotone ph-image\'></i> Landscape Banner (16:9)</option></select></div></div>
     ${canPostPulse() ? `<label style="display:flex;align-items:center;gap:8px;padding:9px 11px;border-radius:9px;background:rgba(245,158,11,.14);border:1.5px solid var(--amber);margin-bottom:10px;cursor:pointer;font-size:12px;font-weight:800;color:var(--amber)">
       <input type="checkbox" id="evSugPin" ${isSugPinned ? "checked" : ""} style="width:17px;height:17px;accent-color:var(--amber)">
-      <span><i class="ph-duotone ph-bank"></i> Pin to Top as Official SUG Event (Appears in the Top SUG Spotlight)</span>
+      <span><i class="ph-duotone ph-bank"></i> Pin to Top as Official Update (Appears in the Top Official Spotlight)</span>
     </label>` : ""}
     <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px">
-      <div class="form-group"><label>Event Title</label><input id="evTitle" class="form-control" placeholder="e.g. SUG Congress & Orientation Week" value="${isEdit ? esc(existing.title) : ""}"></div>
+      <div class="form-group"><label>Event Title</label><input id="evTitle" class="form-control" placeholder="e.g. Academic Orientation Week" value="${isEdit ? esc(existing.title) : ""}"></div>
       <div class="form-group"><label>Category</label><select id="evCategory" class="form-control">${EVENT_CATEGORIES.map(c => `<option value="${esc(c)}" ${curCat === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div class="form-group"><label>Event Date</label><input id="evDate" class="form-control" placeholder="e.g. Fri, Nov 27, 2026" value="${isEdit ? esc(existing.date) : ""}"></div>
@@ -851,7 +840,7 @@ export function saveEvent() {
   const extra = g("evCustomVols") ? g("evCustomVols").split(",").map(s => cleanInput(s, 40)).filter(s => hasRealText(s, 2)) : [];
   const vols = Array.from(new Set(state.tempEventVolunteerRoles.concat(extra)));
   const phone = waPhone(g("evPhone") || DEFAULT_ORDER_WA);
-  const sugPin = canPostPulse() ? !!(($("evSugPin") && $("evSugPin").checked) || isSug()) : false;
+  const sugPin = canPostPulse() ? !!(($("evSugPin") && $("evSugPin").checked)) : false;
   const expiryKind = ($("evExpiryKind") && $("evExpiryKind").value) || "never";
   const nowTs = Date.now();
   let expiresAt = 0;
@@ -870,7 +859,7 @@ export function saveEvent() {
   if (state.editingEventId) {
     const ev = state.events.find(x => x.id === state.editingEventId);
     if (ev) {
-      ev.title = title; ev.category = cat; ev.tag = sugPin ? "SUG Official" : cat; ev.isSugOfficial = sugPin; ev.flyerRatio = ratio;
+      ev.title = title; ev.category = cat; ev.tag = sugPin ? "Official" : cat; ev.isSugOfficial = sugPin; ev.flyerRatio = ratio;
       ev.date = dateStr; ev.time = timeStr;
       ev.venue = venueStr; ev.price = priceStr;
       ev.volunteersNeeded = vols; ev.organizerPhone = phone; ev.desc = descStr;
@@ -883,7 +872,7 @@ export function saveEvent() {
   }
   const id = "e_" + Date.now();
   state.events.unshift({
-    id, title, category: cat, tag: sugPin ? "SUG Official" : cat, isSugOfficial: sugPin, flyerRatio: ratio,
+    id, title, category: cat, tag: sugPin ? "Official" : cat, isSugOfficial: sugPin, flyerRatio: ratio,
     date: dateStr, time: timeStr,
     venue: venueStr, price: priceStr,
     views: 1, volunteersNeeded: vols, organizerPhone: phone,
@@ -897,13 +886,13 @@ export function saveEvent() {
   state.editingEventId = null; state.tempEventPhoto = null;
   persist(); closeModal(); Sound.chime();
   toast(" " + title + " published to Pulse!");
-  addNotification("De-Ade Pulse", `New campus event: ${title} · ${dateStr} at ${venueStr}.`, "<i class=&quot;ph-duotone ph-confetti&quot;></i> New Event on Pulse!");
+  addNotification("De-Ade Pulse", `New campus event: ${title} · ${dateStr} at ${venueStr}.`, "<i class=\'ph-duotone ph-confetti\'></i> New Event on Pulse!");
   renderStage();
 }
 
 export function confirmDeleteEvent(eid) {
   const ev = state.events.find(x => x.id === eid); if (!ev) return;
-  if (!canManageEvent(ev)) { Sound.err(); toast("Only SUG or an Admin can take this event down"); return; }
+  if (!canManageEvent(ev)) { Sound.err(); toast("Only the Director of Academics or an Admin can take this event down"); return; }
   openModal(`${modalHead("Take Down Event?", "ph-warning-octagon")}
     <div style="padding:12px;border-radius:10px;background:rgba(239,68,68,.1);border:1.5px solid var(--danger);margin-bottom:14px">
       <div style="font-weight:800;font-size:14px;margin-bottom:4px">Remove "${esc(ev.title)}" from Pulse?</div>

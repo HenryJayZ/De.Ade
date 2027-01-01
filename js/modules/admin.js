@@ -81,7 +81,7 @@ export function saveAdminEditProd(vid, pid) {
 export function openAdminEditStoreModal(vid) {
   if (!isAdmin()) return;
   const v = state.vendors.find(x => x.id === vid); if (!v) return;
-  openModal(`${modalHead("<i class=&quot;ph-fill ph-crown&quot;></i> Admin Edit Store · " + v.name, "ph-storefront")}
+  openModal(`${modalHead("<i class=\'ph-fill ph-crown\'></i> Admin Edit Store · " + v.name, "ph-storefront")}
     <div style="display:grid;grid-template-columns:1.2fr 1fr;gap:8px">
       <div class="form-group"><label>Store Name</label><input id="admStName" class="form-control" value="${esc(v.name)}"></div>
       <div class="form-group"><label>Category</label><select id="admStCat" class="form-control">${STORE_CATEGORIES_LIST.map(c => `<option value="${esc(c)}" ${v.category === c ? "selected" : ""}>${esc(c)}</option>`).join("")}</select></div>
@@ -98,9 +98,9 @@ export function openAdminEditStoreModal(vid) {
     </div>
     <label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid var(--line-border);border-radius:9px;margin-bottom:8px;cursor:pointer">
       <input type="checkbox" id="admStVerified" ${v.verified ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--em)">
-      <span style="font-size:12px;font-weight:700"><i class=&quot;ph-fill ph-seal-check&quot; style="color:var(--em)"></i> Verified Store (blue seal everywhere)</span>
+      <span style="font-size:12px;font-weight:700"><i class=\'ph-fill ph-seal-check\' style="color:var(--em)"></i> Verified Store (blue seal everywhere)</span>
     </label>
-    <button type="button" class="btn-emerald-outline wide-btn" style="height:38px;margin-bottom:8px" data-act="store" data-v="${v.id}"><i class=&quot;ph-bold ph-eye&quot;></i><span>View Store as Customers See It</span></button>
+    <button type="button" class="btn-emerald-outline wide-btn" style="height:38px;margin-bottom:8px" data-act="store" data-v="${v.id}"><i class=\'ph-bold ph-eye\'></i><span>View Store as Customers See It</span></button>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <button type="button" class="btn-amber" style="height:40px" data-act="admin-save-store" data-v="${v.id}"><i class="ph-bold ph-check-circle"></i><span>Save Store</span></button>
       <button type="button" class="btn-emerald-outline" style="height:40px" data-act="admin-hide-store" data-v="${v.id}"><i class="ph-bold ${v.hiddenByAdmin ? "ph-eye" : "ph-eye-slash"}"></i><span>${v.hiddenByAdmin ? "Unhide Store" : "Shadow-Hide Store"}</span></button>
@@ -128,7 +128,7 @@ export function saveAdminEditStore(vid) {
 export function openAdminEditUserModal(uid) {
   if (!isAdmin()) return;
   const u = state.users.find(x => x && x.id === uid); if (!u) return;
-  openModal(`${modalHead("<i class=&quot;ph-fill ph-crown&quot;></i> Admin Edit User · " + u.name, "ph-user-gear")}
+  openModal(`${modalHead("<i class=\'ph-fill ph-crown\'></i> Admin Edit User · " + u.name, "ph-user-gear")}
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div class="form-group"><label>Full Name</label><input id="admUsrName" class="form-control" value="${esc(u.name)}"></div>
       <div class="form-group"><label>Email Address</label><input id="admUsrEmail" class="form-control" value="${esc(u.email || "")}"></div>
@@ -137,19 +137,19 @@ export function openAdminEditUserModal(uid) {
       <div class="form-group"><label>Department / Niche</label><input id="admUsrDept" class="form-control" value="${esc(u.dept || "")}"></div>
       <div class="form-group"><label>WhatsApp Phone</label><input id="admUsrPhone" class="form-control" value="${esc(u.phone || "")}"></div>
     </div>
-    <div class="form-group"><label>Set New Password for User (leave blank to keep current)</label><input id="admUsrNewPw" type="password" class="form-control" placeholder="Optional new password"></div>
+    <div class="form-group"><label>Set New Password for User (leave blank to keep current)</label><input id="admUsrNewPw" type="password" minlength="8" class="form-control" placeholder="Optional new password (min 8 characters)"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <div class="form-group"><label>Level / Rank</label><input id="admUsrLevel" class="form-control" value="${esc(u.level || "Student")}"></div>
-      <div class="form-group"><label>Role</label><select id="admUsrRole" class="form-control">${["student","vendor","staff","sug","tutor","admin"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r}</option>`).join("")}</select></div>
+      <div class="form-group"><label>Role</label><select id="admUsrRole" class="form-control">${["student","vendor","staff_pending","staff","sug","academics","tutor","admin"].map(r => `<option value="${r}" ${u.role === r ? "selected" : ""}>${r === "staff_pending" ? "staff_pending (awaiting approval)" : r}</option>`).join("")}</select></div>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
       <label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid var(--line-border);border-radius:9px;margin-bottom:8px;cursor:pointer">
         <input type="checkbox" id="admUsrVerified" ${u.verified ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--em)">
-        <span style="font-size:12px;font-weight:700"><i class=&quot;ph-fill ph-seal-check&quot; style="color:var(--em)"></i> Verified User</span>
+        <span style="font-size:12px;font-weight:700"><i class=\'ph-fill ph-seal-check\' style="color:var(--em)"></i> Verified User</span>
       </label>
       <label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid var(--danger);border-radius:9px;margin-bottom:8px;cursor:pointer">
         <input type="checkbox" id="admUsrBanned" ${u.banned ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--danger)">
-        <span style="font-size:12px;font-weight:700"><i class=&quot;ph-fill ph-prohibit&quot; style="color:var(--danger)"></i> Ban this User</span>
+        <span style="font-size:12px;font-weight:700"><i class=\'ph-fill ph-prohibit\' style="color:var(--danger)"></i> Ban this User</span>
       </label>
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
@@ -166,12 +166,14 @@ export function saveAdminEditUser(uid) {
   if (g("admUsrEmail")) u.email = cleanInput(g("admUsrEmail"), 100).toLowerCase();
   if (g("admUsrDept")) u.dept = cleanInput(g("admUsrDept"), 80);
   if (g("admUsrPhone")) u.phone = waPhone(g("admUsrPhone"));
-  if (g("admUsrNewPw") && g("admUsrNewPw").length >= 4) u.pw = hashPw(g("admUsrNewPw"));
+  if (g("admUsrNewPw") && g("admUsrNewPw").length >= 8) u.pw = hashPw(g("admUsrNewPw"));
   if (g("admUsrLevel")) u.level = cleanInput(g("admUsrLevel"), 60);
   if (g("admUsrRole")) {
     const newRole = g("admUsrRole");
-    if (["student","vendor","staff","sug","tutor","admin"].indexOf(newRole) >= 0) {
+    if (["student","vendor","staff_pending","staff","sug","academics","tutor","admin"].indexOf(newRole) >= 0) {
       u.role = newRole;
+      if (newRole === "staff") u.staffApproved = true;
+      if (newRole === "staff_pending") u.staffApproved = false;
       if (newRole === "admin") u.adminPromotedSig = polyDigest(u.id + "::admin-grant", "de-ade-master-v26");
     }
   }
@@ -216,8 +218,8 @@ export function renderAdminPage() {
           <div style="min-width:0"><div style="font-weight:800;font-size:12px">${esc(p.name)} ${p.hiddenByAdmin ? '<span style="color:var(--danger);font-size:10px">( Hidden from public)</span>' : ""}</div><div style="font-size:10.5px;color:var(--amber)">${naira(p.price)} · ${p.outOfStock ? "Out of Stock" : "In Stock"}</div></div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap">
-          <button class="btn-amber" style="height:26px;padding:0 8px;font-size:10px" data-act="admin-edit-prod" data-v="${v.id}" data-p="${p.id}"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button>
-          <button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:10px" data-act="admin-hide-prod" data-v="${v.id}" data-p="${p.id}">${p.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Hide"}</button>
+          <button class="btn-amber" style="height:26px;padding:0 8px;font-size:10px" data-act="admin-edit-prod" data-v="${v.id}" data-p="${p.id}"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button>
+          <button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:10px" data-act="admin-hide-prod" data-v="${v.id}" data-p="${p.id}">${p.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide" : "<i class=\'ph-fill ph-eye-slash\'></i> Hide"}</button>
           <button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:10px" data-act="toggle-stock" data-v="${v.id}" data-i="${pi}">${p.outOfStock ? "Restock" : "Out"}</button>
           <button class="btn-danger-outline" style="height:26px;padding:0 8px;font-size:10px" data-act="withdraw" data-v="${v.id}" data-i="${pi}">Delete</button>
         </div>
@@ -232,7 +234,7 @@ export function renderAdminPage() {
           <div style="font-weight:800;font-size:12px">${esc(cleanReviewerName(r.user))} · ${"★".repeat(r.stars || 5)}</div>
           <div style="font-size:11.5px;color:var(--text-sub)">${esc(r.text)}</div></div>
           <div style="display:flex;gap:4px;flex-shrink:0">
-            <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-store-rev" data-v="${v.id}" data-i="${ri}">${r.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Hide"}</button>
+            <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-store-rev" data-v="${v.id}" data-i="${ri}">${r.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide" : "<i class=\'ph-fill ph-eye-slash\'></i> Hide"}</button>
             <button class="btn-danger-outline" style="height:28px;padding:0 9px;font-size:10px" data-act="admin-del-store-rev" data-v="${v.id}" data-i="${ri}">Delete</button>
           </div></div>`);
       });
@@ -243,7 +245,7 @@ export function renderAdminPage() {
             <div style="font-weight:800;font-size:12px">${esc(cleanReviewerName(r.user))} · ${"★".repeat(r.stars || 5)}</div>
             <div style="font-size:11.5px;color:var(--text-sub)">${esc(r.text)}</div></div>
             <div style="display:flex;gap:4px;flex-shrink:0">
-              <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-prod-rev" data-v="${v.id}" data-p="${p.id}" data-i="${ri}">${r.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Hide"}</button>
+              <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-prod-rev" data-v="${v.id}" data-p="${p.id}" data-i="${ri}">${r.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide" : "<i class=\'ph-fill ph-eye-slash\'></i> Hide"}</button>
               <button class="btn-danger-outline" style="height:28px;padding:0 9px;font-size:10px" data-act="admin-del-prod-rev" data-v="${v.id}" data-p="${p.id}" data-i="${ri}">Delete</button>
             </div></div>`);
         });
@@ -258,8 +260,8 @@ export function renderAdminPage() {
           <div style="min-width:0"><div style="font-weight:800;font-size:12.5px">${esc(ev.title)} ${ev.hiddenByAdmin ? '<span style="color:var(--danger);font-size:10px">( Hidden)</span>' : ""}</div><div style="font-size:10.5px;color:var(--text-muted)">${esc(ev.date)} · ${esc(ev.venue)}</div></div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap">
-          <button class="btn-amber" style="height:28px;padding:0 8px;font-size:10px" data-act="edit-event" data-e="${ev.id}"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button>
-          <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-event" data-e="${ev.id}">${ev.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Hide"}</button>
+          <button class="btn-amber" style="height:28px;padding:0 8px;font-size:10px" data-act="edit-event" data-e="${ev.id}"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button>
+          <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-event" data-e="${ev.id}">${ev.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide" : "<i class=\'ph-fill ph-eye-slash\'></i> Hide"}</button>
           <button class="btn-danger-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="delete-event" data-e="${ev.id}">Delete</button>
         </div>
       </div>`).join("") +
@@ -270,7 +272,7 @@ export function renderAdminPage() {
           <div style="min-width:0"><div style="font-weight:800;font-size:12.5px">${esc(ad.title)} ${ad.hiddenByAdmin ? '<span style="color:var(--danger);font-size:10px">( Hidden)</span>' : ""}</div><div style="font-size:10.5px;color:var(--amber)">${esc(ad.badge)} · ${esc(ad.priceText)}</div></div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0">
-          <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-ad" data-i="${ai}">${ad.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Hide"}</button>
+          <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-ad" data-i="${ai}">${ad.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide" : "<i class=\'ph-fill ph-eye-slash\'></i> Hide"}</button>
           <button class="btn-danger-outline" style="height:28px;padding:0 9px;font-size:10px" data-act="admin-del-ad" data-i="${ai}">Delete</button>
         </div>
       </div>`).join("");
@@ -279,7 +281,7 @@ export function renderAdminPage() {
       state.pastQuestions.map((pq, pi) => `<div class="store-product-row" style="${pq.hiddenByAdmin ? "border:1px dashed var(--danger)" : ""}">
         <div style="min-width:0"><div style="font-weight:800;font-size:12px">${esc(pq.code)} · ${esc(pq.title)} ${pq.hiddenByAdmin ? '<span style="color:var(--danger);font-size:10px">( Hidden)</span>' : ""}</div><div style="font-size:10.5px;color:var(--text-muted)">${esc(pq.department)} · ${esc(pq.donor)}</div></div>
         <div style="display:flex;gap:4px;flex-shrink:0">
-          <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-pdf" data-i="${pi}">${pq.hiddenByAdmin ? "<i class=&quot;ph-bold ph-eye&quot;></i> Unhide" : "<i class=&quot;ph-fill ph-eye-slash&quot;></i> Hide"}</button>
+          <button class="btn-emerald-outline" style="height:28px;padding:0 8px;font-size:10px" data-act="admin-hide-pdf" data-i="${pi}">${pq.hiddenByAdmin ? "<i class=\'ph-bold ph-eye\'></i> Unhide" : "<i class=\'ph-fill ph-eye-slash\'></i> Hide"}</button>
           <button class="btn-danger-outline" style="height:28px;padding:0 9px;font-size:10px" data-act="admin-del-pdf" data-i="${pi}">Delete</button>
         </div>
       </div>`).join("") +
@@ -298,7 +300,7 @@ export function renderAdminPage() {
           <div style="font-size:10px;color:var(--text-muted)">${esc(v.ownerName || v.ownerEmail || "Unknown owner")} · ${esc(v.location || "")}</div>
         </div>
         <div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap">
-          <button class="btn-amber" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-edit-store-modal" data-v="${v.id}"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button>
+          <button class="btn-amber" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-edit-store-modal" data-v="${v.id}"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button>
           <button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-reset-cat" data-v="${v.id}">Reset to Other</button>
           <button class="btn-danger-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-hide-store" data-v="${v.id}">${v.hiddenByAdmin ? "Unhide" : "Hide"}</button>
         </div>
@@ -308,42 +310,43 @@ export function renderAdminPage() {
   } else {
     const emails = state.users.map(u => u && u.email).filter(Boolean);
     body = `<div style="padding:10px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--amber);margin-bottom:10px">
-      <strong style="font-size:12px;color:var(--amber);display:block;margin-bottom:5px"><i class=&quot;ph-duotone ph-envelope-simple&quot;></i> Registered Email List (${emails.length})</strong>
+      <strong style="font-size:12px;color:var(--amber);display:block;margin-bottom:5px"><i class=\'ph-duotone ph-envelope-simple\'></i> Registered Email List (${emails.length})</strong>
       <div style="font-family:ui-monospace,monospace;font-size:11px;background:var(--bg-solid);padding:7px;border-radius:6px;border:1px solid var(--line-border);max-height:74px;overflow-y:auto;margin-bottom:8px;word-break:break-all">${esc(emails.join(", ")) || "No public accounts registered yet."}</div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px">
         <button class="btn-emerald-outline" style="height:33px;font-size:11px" data-act="copy-emails"><i class="ph-bold ph-copy"></i><span>Copy All Emails</span></button>
         <button class="btn-amber" style="height:33px;font-size:11px" data-act="broadcast"><i class="ph-bold ph-envelope-simple"></i><span>Email Broadcast Studio</span></button></div></div>
     <div style="padding:10px;border-radius:10px;background:var(--bg-elevated);border:1px solid var(--line-border);margin-bottom:10px">
-      <strong style="font-size:12px;color:var(--em);display:block;margin-bottom:5px"><i class=&quot;ph-duotone ph-users&quot;></i> Registered Users, Editing, Roles &amp; Banning (${state.users.length})</strong>
+      <strong style="font-size:12px;color:var(--em);display:block;margin-bottom:5px"><i class=\'ph-duotone ph-users\'></i> Registered Users, Editing, Roles &amp; Banning (${state.users.length})</strong>
       ${state.users.map(u => `<div class="store-product-row" style="margin-bottom:5px;${u.banned ? "border:1.5px solid var(--danger);background:rgba(239,68,68,.08)" : ""}">
         <div style="min-width:0">
-          <div style="font-weight:800;font-size:12px">${esc(u.name)} ${u.verified ? '<i class=&quot;ph-fill ph-seal-check&quot; style="color:var(--em)"></i>' : ""} ${u.banned ? '<span class="role-badge" style="background:var(--danger);color:#fff"> BANNED</span>' : ""}</div>
+          <div style="font-weight:800;font-size:12px">${esc(u.name)} ${u.verified ? '<i class=\'ph-fill ph-seal-check\' style="color:var(--em)"></i>' : ""} ${u.banned ? '<span class="role-badge" style="background:var(--danger);color:#fff"> BANNED</span>' : ""}</div>
           <div style="font-size:10.5px;color:var(--text-muted)">${esc(u.email)} · ${esc(u.phone || "")} · ${esc(u.dept || "")}</div>
         </div>
         <div style="display:flex;gap:4px;align-items:center;flex-wrap:wrap;justify-content:flex-end">
-          <span class="role-badge ${u.role}">${u.role}</span>
-          <button class="btn-amber" style="height:24px;padding:0 7px;font-size:9.5px" data-act="admin-edit-user" data-u="${u.id}"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button>
-          <button class="btn-danger-outline" style="height:24px;padding:0 7px;font-size:9.5px" data-act="admin-ban-user" data-u="${u.id}">${u.banned ? "✓ Unban" : "<i class=&quot;ph-fill ph-prohibit&quot;></i> Ban"}</button>
+          <span class="role-badge ${u.role}">${u.role === "staff_pending" ? "Pending Staff" : u.role}</span>
+          ${u.role === "staff_pending" ? `<button class="btn-amber" style="height:24px;padding:0 7px;font-size:9px" data-act="approve-staff" data-u="${u.id}"><i class="ph-bold ph-check-circle"></i> Approve Staff</button>` : ""}
+          <button class="btn-amber" style="height:24px;padding:0 7px;font-size:9.5px" data-act="admin-edit-user" data-u="${u.id}"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button>
+          <button class="btn-danger-outline" style="height:24px;padding:0 7px;font-size:9.5px" data-act="admin-ban-user" data-u="${u.id}">${u.banned ? "✓ Unban" : "<i class=\'ph-fill ph-prohibit\'></i> Ban"}</button>
           <button class="btn-emerald-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="promote" data-u="${u.id}" data-role="student">→ Student</button>
           <button class="btn-emerald-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="promote" data-u="${u.id}" data-role="vendor">→ Vendor</button>
           <button class="btn-emerald-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="promote" data-u="${u.id}" data-role="staff">→ Staff</button>
           <button class="btn-emerald-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="promote" data-u="${u.id}" data-role="sug">→ SUG</button>
           <button class="btn-emerald-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="promote" data-u="${u.id}" data-role="tutor">→ Tutor</button>
           <button class="btn-amber" style="height:24px;padding:0 6px;font-size:9px" data-act="promote" data-u="${u.id}" data-role="admin">→ Admin</button>
-          <button class="btn-danger-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="admin-del-user" data-u="${u.id}"><i class=&quot;ph-bold ph-trash&quot;></i></button>
+          <button class="btn-danger-outline" style="height:24px;padding:0 6px;font-size:9px" data-act="admin-del-user" data-u="${u.id}"><i class=\'ph-bold ph-trash\'></i></button>
         </div></div>`).join("") || '<p style="font-size:11.5px;color:var(--text-muted)">No registered users yet.</p>'}</div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
-      <button class="btn-emerald-outline" style="height:38px" data-act="payments"><i class="ph-bold ph-wallet"></i><span>Bank, Donations &amp; EmailJS Setup</span></button>
+      <button class="btn-emerald-outline" style="height:38px" data-act="payments"><i class="ph-bold ph-wallet"></i><span>Payments, Bank &amp; EmailJS Setup</span></button>
       <button class="btn-amber" style="height:38px" data-act="change-pw"><i class="ph-bold ph-key"></i><span>Change Admin Password</span></button>
     </div>
     <div style="padding:10px;border-radius:10px;background:rgba(239,68,68,.1);border:1px solid var(--danger)">
-      <strong style="font-size:12px;color:var(--danger);display:block;margin-bottom:4px"><i class=&quot;ph-fill ph-rocket-launch&quot;></i> Production Launch Reset</strong>
+      <strong style="font-size:12px;color:var(--danger);display:block;margin-bottom:4px"><i class=\'ph-fill ph-rocket-launch\'></i> Production Launch Reset</strong>
       <p style="font-size:11px;color:var(--text-sub);margin-bottom:8px">Keep showcase placeholders for your demo! When 50 real vendors have onboarded, tap below to clear demo placeholders.</p>
       <button class="btn-danger-outline wide-btn" data-act="confirm-wipe"><i class="ph-bold ph-trash"></i><span>Clear All Demo Data (Go 100% Live)</span></button></div>`;
   }
   return `<div class="market-control-bar">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-      <div><strong style="font-size:16px;color:var(--amber);display:block"><i class=&quot;ph-fill ph-crown&quot;></i> De-Ade Super Admin Moderation Center</strong>
+      <div><strong style="font-size:16px;color:var(--amber);display:block"><i class=\'ph-fill ph-crown\'></i> De-Ade Super Admin Moderation Center</strong>
       <span style="font-size:11.5px;color:var(--text-muted)">Full control over stores, products, reviews, events, ads, and roles</span></div>
       <div style="display:flex;gap:6px">
         <button class="btn-emerald-outline" style="height:32px;padding:0 10px" data-act="sync-cloud"><i class="ph-bold ph-cloud-arrow-up"></i><span>Sync Cloud</span></button>
@@ -355,13 +358,13 @@ export function renderAdminPage() {
         .map(s => `<button type="button" class="admin-stat-chip" data-act="admin-insight" data-kind="${s[2]}" title="Tap for full ${s[0]} details &amp; admin actions"><div style="font-size:17px;font-weight:800;color:var(--amber)">${s[1]}</div><div style="font-size:10px;color:var(--text-muted);font-weight:700">${s[0]} ▾</div></button>`).join("")}
     </div>
     <div class="smart-row">
-      <button class="filter-pill ${sub === "stores" ? "active" : ""}" data-act="admin-sub" data-sub="stores"><i class=&quot;ph-duotone ph-storefront&quot;></i> Stores &amp; Products</button>
-      <button class="filter-pill ${sub === "reviews" ? "active" : ""}" data-act="admin-sub" data-sub="reviews"><i class=&quot;ph-duotone ph-chat-circle&quot;></i> Reviews (${totalReviews})</button>
-      <button class="filter-pill ${sub === "events" ? "active" : ""}" data-act="admin-sub" data-sub="events"><i class=&quot;ph-duotone ph-confetti&quot;></i> Events &amp; Ads</button>
-      <button class="filter-pill ${sub === "study" ? "active" : ""}" data-act="admin-sub" data-sub="study"><i class=&quot;ph-duotone ph-graduation-cap&quot;></i> PDFs &amp; CBTs</button>
-      <button class="filter-pill ${sub === "users" ? "active" : ""}" data-act="admin-sub" data-sub="users"><i class=&quot;ph-duotone ph-users&quot;></i> Users &amp; Launch</button>
+      <button class="filter-pill ${sub === "stores" ? "active" : ""}" data-act="admin-sub" data-sub="stores"><i class=\'ph-duotone ph-storefront\'></i> Stores &amp; Products</button>
+      <button class="filter-pill ${sub === "reviews" ? "active" : ""}" data-act="admin-sub" data-sub="reviews"><i class=\'ph-duotone ph-chat-circle\'></i> Reviews (${totalReviews})</button>
+      <button class="filter-pill ${sub === "events" ? "active" : ""}" data-act="admin-sub" data-sub="events"><i class=\'ph-duotone ph-confetti\'></i> Events &amp; Ads</button>
+      <button class="filter-pill ${sub === "study" ? "active" : ""}" data-act="admin-sub" data-sub="study"><i class=\'ph-duotone ph-graduation-cap\'></i> PDFs &amp; CBTs</button>
+      <button class="filter-pill ${sub === "users" ? "active" : ""}" data-act="admin-sub" data-sub="users"><i class=\'ph-duotone ph-users\'></i> Users &amp; Launch</button>
       <button class="filter-pill ${sub === "diagnostics" ? "active" : ""}" data-act="admin-sub" data-sub="diagnostics"><i class="ph-duotone ph-chart-line-up"></i> Diagnostics</button>
-      <button class="filter-pill ${sub === "customcats" ? "active" : ""}" data-act="admin-sub" data-sub="customcats"><i class=&quot;ph-bold ph-tag&quot;></i> Custom (${state.vendors.filter(v => v && v.category && STORE_BASE_CATEGORIES.indexOf(v.category) < 0).length})</button>
+      <button class="filter-pill ${sub === "customcats" ? "active" : ""}" data-act="admin-sub" data-sub="customcats"><i class=\'ph-bold ph-tag\'></i> Custom (${state.vendors.filter(v => v && v.category && STORE_BASE_CATEGORIES.indexOf(v.category) < 0).length})</button>
     </div>
   </div>
   <div>${body}</div>`;
@@ -378,7 +381,7 @@ export function openAdminInsight(kind) {
   let title = "", body = "";
   const rowOpen = '<div class="store-product-row" style="margin-bottom:6px">';
   if (kind === "stores") {
-    title = "<i class=&quot;ph-duotone ph-storefront&quot;></i> Stores (" + state.vendors.length + ") · Admin Insight";
+    title = "<i class=\'ph-duotone ph-storefront\'></i> Stores (" + state.vendors.length + ") · Admin Insight";
     body = state.vendors.map(v => {
       const owner = userByIdOrEmail(v.ownerId, v.ownerEmail);
       const hidden = !!v.hiddenByAdmin;
@@ -398,13 +401,13 @@ export function openAdminInsight(kind) {
   } else if (kind === "products") {
     const rows = [];
     state.vendors.forEach(v => (v.catalog || []).forEach(p => rows.push({ v, p })));
-    title = "<i class=&quot;ph-duotone ph-package&quot;></i> Products (" + rows.length + ") · Admin Insight";
+    title = "<i class=\'ph-duotone ph-package\'></i> Products (" + rows.length + ") · Admin Insight";
     body = rows.map(({ v, p }) => rowOpen + '<div style="display:flex;align-items:center;gap:8px;min-width:0">'
       + '<img src="' + esc(p.img || v.photoUrl || DEFAULT_AVATAR) + '" class="catalog-thumb" loading="lazy" onerror="this.style.visibility=\'hidden\'" alt="">'
       + '<div style="min-width:0;max-width:210px">'
       + '<div style="font-weight:800;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + esc(p.name) + '</div>'
       + '<div style="font-size:10px;color:var(--text-muted)">' + esc(v.name) + ' · ' + naira(p.price) + (p.oldPrice ? ' <s>' + naira(p.oldPrice) + '</s>' : "") + '</div>'
-      + '<div style="font-size:10px;color:var(--text-muted)">' + (p.outOfStock ? '⛔ OOS · ' : '') + (Number(p.discountPct) > 0 ? p.discountPct + '% off · ' : '') + (p.hiddenByAdmin ? '<i class=&quot;ph-fill ph-eye-slash&quot;></i> hidden · ' : '') + likeCountFor(p.id) + ' <i class=&quot;ph-fill ph-heart&quot;></i></div>'
+      + '<div style="font-size:10px;color:var(--text-muted)">' + (p.outOfStock ? '⛔ OOS · ' : '') + (Number(p.discountPct) > 0 ? p.discountPct + '% off · ' : '') + (p.hiddenByAdmin ? '<i class=\'ph-fill ph-eye-slash\'></i> hidden · ' : '') + likeCountFor(p.id) + ' <i class=\'ph-fill ph-heart\'></i></div>'
       + '</div></div>'
       + '<div style="display:flex;gap:4px;flex-shrink:0">'
       + '<button class="btn-emerald-outline" style="height:26px;padding:0 7px;font-size:9.5px" data-act="product" data-v="' + v.id + '" data-p="' + p.id + '">View</button>'
@@ -416,7 +419,7 @@ export function openAdminInsight(kind) {
       (v.reviews || []).forEach((r, ri) => rows.push({ tag: "STORE", where: v.name, r, act: "admin-hide-store-rev", v: v.id, p: "", i: ri }));
       (v.catalog || []).forEach(p => (p.prodReviews || []).forEach((r, ri) => rows.push({ tag: "PRODUCT", where: (p.name || "?") + " (" + v.name + ")", r, act: "admin-hide-prod-rev", v: v.id, p: p.id, i: ri })));
     });
-    title = "<i class=&quot;ph-duotone ph-chat-circle&quot;></i> Reviews (" + rows.length + ") · Moderation Insight";
+    title = "<i class=\'ph-duotone ph-chat-circle\'></i> Reviews (" + rows.length + ") · Moderation Insight";
     body = rows.map(x => rowOpen + '<div style="min-width:0">'
       + '<div style="font-size:9px;color:var(--amber);font-weight:800">' + x.tag + ' REVIEW · ' + esc(x.where) + (x.r.hiddenByAdmin ? ' ·  HIDDEN' : '') + '</div>'
       + '<div style="font-weight:800;font-size:11px">' + esc(cleanReviewerName(x.r.user)) + ' · ' + "★".repeat(x.r.stars || 5) + '</div>'
@@ -425,16 +428,16 @@ export function openAdminInsight(kind) {
       + '<button class="btn-emerald-outline" style="height:26px;padding:0 7px;font-size:9px" data-act="' + x.act + '" data-v="' + x.v + '"' + (x.p ? ' data-p="' + x.p + '"' : '') + ' data-i="' + x.i + '">' + (x.r.hiddenByAdmin ? 'Unhide' : 'Hide') + '</button>'
       + '</div></div>').join("") || '<p style="color:var(--text-muted);font-size:12px">No reviews yet.</p>';
   } else if (kind === "events") {
-    title = "<i class=&quot;ph-duotone ph-confetti&quot;></i> Pulse Events (" + state.events.length + ") · Admin Insight";
+    title = "<i class=\'ph-duotone ph-confetti\'></i> Pulse Events (" + state.events.length + ") · Admin Insight";
     body = state.events.map(ev => rowOpen + '<div style="min-width:0">'
       + '<div style="font-weight:800;font-size:12px">' + esc(ev.title) + (ev.hiddenByAdmin ? ' <span style="color:var(--danger);font-size:10px"> HIDDEN</span>' : '') + '</div>'
       + '<div style="font-size:10.5px;color:var(--text-muted)">' + esc(ev.date) + ' · ' + esc(ev.venue) + '</div></div>'
       + '<div style="display:flex;gap:4px;flex-shrink:0">'
-      + '<button class="btn-amber" style="height:26px;padding:0 7px;font-size:9.5px" data-act="edit-event" data-e="' + ev.id + '"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button>'
+      + '<button class="btn-amber" style="height:26px;padding:0 7px;font-size:9.5px" data-act="edit-event" data-e="' + ev.id + '"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button>'
       + '<button class="btn-emerald-outline" style="height:26px;padding:0 7px;font-size:9.5px" data-act="admin-hide-event" data-e="' + ev.id + '">' + (ev.hiddenByAdmin ? 'Unhide' : 'Hide') + '</button>'
       + '</div></div>').join("") || '<p style="color:var(--text-muted);font-size:12px">No events yet.</p>';
   } else if (kind === "ads") {
-    title = "<i class=&quot;ph-duotone ph-megaphone&quot;></i> Rolling Ads (" + state.sponsoredAds.length + ") · Admin Insight";
+    title = "<i class=\'ph-duotone ph-megaphone\'></i> Rolling Ads (" + state.sponsoredAds.length + ") · Admin Insight";
     body = state.sponsoredAds.map((ad, ai) => rowOpen + '<div style="display:flex;align-items:center;gap:8px;min-width:0">'
       + '<img src="' + esc(ad.img) + '" class="catalog-thumb" onerror="this.style.visibility=\'hidden\'" alt="">'
       + '<div style="min-width:0">'
@@ -448,7 +451,7 @@ export function openAdminInsight(kind) {
     const roleCounts = {};
     state.users.forEach(u => { if (!u) return; const r = u.role || "student"; roleCounts[r] = (roleCounts[r] || 0) + 1; });
     const summary = Object.keys(roleCounts).map(r => '<span class="role-badge ' + r + '">' + r + ': ' + roleCounts[r] + '</span>').join(" ");
-    title = "<i class=&quot;ph-duotone ph-users&quot;></i> Registered Users (" + state.users.length + ") · Usage Insight";
+    title = "<i class=\'ph-duotone ph-users\'></i> Registered Users (" + state.users.length + ") · Usage Insight";
     body = '<div style="margin-bottom:8px;display:flex;gap:5px;flex-wrap:wrap">' + (summary || '<span style="font-size:11px;color:var(--text-muted)">No role data</span>') + '</div>'
       + state.users.map(u => {
         const joined = u.joinedAt ? new Date(u.joinedAt).toLocaleDateString() : "—";
@@ -456,13 +459,14 @@ export function openAdminInsight(kind) {
         const saved = u.savedProducts ? Object.keys(u.savedProducts).length : 0;
         const follows = u.followedVendors ? Object.keys(u.followedVendors).length : 0;
         return rowOpen + '<div style="min-width:0">'
-          + '<div style="font-weight:800;font-size:12px">' + esc(u.name) + (u.verified ? ' <i class=&quot;ph-fill ph-seal-check&quot; style="color:var(--em)"></i>' : '') + (u.banned ? ' <span style="color:var(--danger);font-size:10px"> BANNED</span>' : '') + '</div>'
+          + '<div style="font-weight:800;font-size:12px">' + esc(u.name) + (u.verified ? ' <i class=\'ph-fill ph-seal-check\' style="color:var(--em)"></i>' : '') + (u.banned ? ' <span style="color:var(--danger);font-size:10px"> BANNED</span>' : '') + '</div>'
           + '<div style="font-size:10px;color:var(--text-muted)">' + esc(u.email) + ' · ' + esc(u.phone || "") + '</div>'
           + '<div style="font-size:10px;color:var(--text-muted)">' + esc(u.dept || "") + ' · ' + esc(u.level || "") + ' · Joined ' + esc(joined) + ' · ' + stores + ' store(s) · ' + saved + ' saved · ' + follows + ' follows</div>'
           + '</div>'
           + '<div style="display:flex;gap:4px;flex-shrink:0;align-items:center;flex-wrap:wrap;justify-content:flex-end">'
-          + '<span class="role-badge ' + esc(u.role || "student") + '">' + esc(u.role || "student") + '</span>'
-          + '<button class="btn-amber" style="height:24px;padding:0 7px;font-size:10px" data-act="admin-edit-user" data-u="' + u.id + '"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button>'
+          + '<span class="role-badge ' + esc(u.role || "student") + '">' + esc(u.role === "staff_pending" ? "Pending Staff" : (u.role || "student")) + '</span>'
+          + (u.role === "staff_pending" ? '<button class="btn-amber" style="height:24px;padding:0 7px;font-size:10px" data-act="approve-staff" data-u="' + u.id + '">Approve Staff</button>' : '')
+          + '<button class="btn-amber" style="height:24px;padding:0 7px;font-size:10px" data-act="admin-edit-user" data-u="' + u.id + '"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button>'
           + '<button class="btn-danger-outline" style="height:24px;padding:0 7px;font-size:10px" data-act="admin-ban-user" data-u="' + u.id + '">' + (u.banned ? "Unban" : "Ban") + '</button>'
           + '</div></div>';
       }).join("") || '<p style="color:var(--text-muted);font-size:12px">No registered users yet.</p>';
@@ -485,8 +489,8 @@ export function openBroadcast() {
   openModal(`${modalHead("Email Broadcast Studio", "ph-envelope-simple")}
     <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px">Compose once, then send to every registered email address through your mail client (BCC).</p>
     <div class="form-group"><label>Quick Template</label><select id="bcTemplate" class="form-control">
-      <option value="update"><i class=&quot;ph-duotone ph-megaphone&quot;></i> App Update / New Feature</option><option value="event"><i class=&quot;ph-duotone ph-confetti&quot;></i> Upcoming Campus Event</option>
-      <option value="promo"><i class=&quot;ph-fill ph-fire&quot;></i> Vendor Discount Blast</option><option value="study"><i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Exam / CBT Reminder</option>
+      <option value="update"><i class=\'ph-duotone ph-megaphone\'></i> App Update / New Feature</option><option value="event"><i class=\'ph-duotone ph-confetti\'></i> Upcoming Campus Event</option>
+      <option value="promo"><i class=\'ph-fill ph-fire\'></i> Vendor Discount Blast</option><option value="study"><i class=\'ph-duotone ph-graduation-cap\'></i> Exam / CBT Reminder</option>
       <option value="blank">📝 Blank</option></select></div>
     <div class="form-group"><label>Subject</label><input id="bcSubject" class="form-control" value="De-Ade (Digital Adelabu) · Campus Update"></div>
     <div class="form-group"><label>Message Body</label><textarea id="bcBody" class="form-control" rows="7">Hi UniAbuja family 👋
@@ -501,12 +505,12 @@ Reply Desk: ${SUPPORT_EMAIL}</textarea></div>
       <button class="btn-amber" style="height:42px" data-act="send-broadcast"><i class="ph-bold ph-paper-plane-tilt"></i><span>Open in Mail App</span></button>
       <button class="btn-emerald-outline" style="height:42px" data-act="copy-emails"><i class="ph-bold ph-copy"></i><span>Copy Address List</span></button></div>
     <hr style="margin:14px 0;border:0;border-top:1px dashed var(--line-border)">
-    <strong style="font-size:12.5px;color:var(--em);display:block;margin-bottom:4px"><i class=&quot;ph-duotone ph-globe&quot;></i> EmailJS Mass Broadcast · ${massCapacity}/month (200 × ${accts.length} account${accts.length === 1 ? "" : "s"} connected)</strong>
+    <strong style="font-size:12.5px;color:var(--em);display:block;margin-bottom:4px"><i class=\'ph-duotone ph-globe\'></i> EmailJS Mass Broadcast · ${massCapacity}/month (200 × ${accts.length} account${accts.length === 1 ? "" : "s"} connected)</strong>
     <p style="font-size:11px;color:var(--text-sub);margin-bottom:8px">EmailJS free tier sends <b>200 emails/month per Gmail account</b>. Create sender Gmail accounts (e.g. <b>de.ade.reply1@gmail.com</b> … <b>de.ade.reply5@gmail.com</b>), connect each to EmailJS (free), then paste their credentials below — this hub rotates accounts automatically so you can reach 1,000+ users per month.</p>
-    <div style="padding:8px 10px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--line-border);font-size:10.5px;color:var(--text-muted);margin-bottom:8px"><i class=&quot;ph-duotone ph-envelope-simple&quot;></i> Registered recipients: <b>${emailsList.length}</b> · Sender accounts: <b>${accts.length}</b> · Sent this month: <b>${thisMonthSent}</b> / ${massCapacity}</div>
+    <div style="padding:8px 10px;border-radius:8px;background:var(--bg-elevated);border:1px solid var(--line-border);font-size:10.5px;color:var(--text-muted);margin-bottom:8px"><i class=\'ph-duotone ph-envelope-simple\'></i> Registered recipients: <b>${emailsList.length}</b> · Sender accounts: <b>${accts.length}</b> · Sent this month: <b>${thisMonthSent}</b> / ${massCapacity}</div>
     <div class="form-group"><label>Sender Accounts — one per line: <b>email | service_id | public_key | template_id (optional)</b></label><textarea id="emaAccounts" rows="4" class="form-control" style="font-family:ui-monospace,monospace;font-size:11px;white-space:pre" placeholder="de.ade.reply1@gmail.com | service_abc123 | AbCdEfGhIjKlMnOp | template_xyz   (template optional)">${esc(accountsText)}</textarea></div>
     <button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="save-broadcast-accounts"><i class="ph-bold ph-floppy-disk"></i><span>Save Sender Accounts</span></button>
-    <button class="btn-amber wide-btn" id="emaSendBtn" data-act="send-mass-broadcast"><i class="ph-bold ph-paper-plane-tilt"></i><span><i class=&quot;ph-fill ph-rocket-launch&quot;></i> Send to ${emailsList.length} registered users</span></button>
+    <button class="btn-amber wide-btn" id="emaSendBtn" data-act="send-mass-broadcast"><i class="ph-bold ph-paper-plane-tilt"></i><span><i class=\'ph-fill ph-rocket-launch\'></i> Send to ${emailsList.length} registered users</span></button>
     <div id="emaProgress" style="font-size:11px;color:var(--em);font-weight:700;margin-top:6px;display:none"></div>`, false);
 }
 
@@ -586,7 +590,7 @@ export async function sendMassBroadcast() {
   persist();
   state.payConfig.broadcastAccounts = accts;
   sSet("de_ade_pay_config_v26", JSON.stringify(state.payConfig));
-  if (prog) prog.textContent = "<i class=&quot;ph-fill ph-check-circle&quot;></i> Done: " + sent + " sent · " + failed + " failed · " + (recipients.length - qi) + " unsent (monthly limits). Capacity renews next month.";
+  if (prog) prog.textContent = "<i class=\'ph-fill ph-check-circle\'></i> Done: " + sent + " sent · " + failed + " failed · " + (recipients.length - qi) + " unsent (monthly limits). Capacity renews next month.";
   if (btn) { btn.disabled = false; btn.style.opacity = "1"; }
   Sound.chime();
   toast(" Broadcast: " + sent + " sent · " + failed + " failed");
@@ -603,9 +607,9 @@ export function applyBroadcastTemplate(k) {
   const s = $("bcSubject"), b = $("bcBody"); if (!s || !b) return;
   const T = {
     update: ["De-Ade (Digital Adelabu) · Campus Update", "Hi UniAbuja family 👋\n\nWelcome to De-Ade (Digital Adelabu) · Your Campus Market in Your Pocket!\n• Browse verified student stores & order directly on WhatsApp\n• Onboard your campus store for FREE\n\nOpen the app: https://de-ade.vercel.app"],
-    event: ["<i class=&quot;ph-duotone ph-confetti&quot;></i> Happening on Campus · De-Ade Pulse", "Hi UniAbuja family <i class=&quot;ph-duotone ph-confetti&quot;></i>\n\nA new event just landed on De-Ade Pulse.\n\nEVENT: \nDATE: \nTIME: \nVENUE: \n\nOpen De-Ade Pulse for full details."],
-    promo: ["<i class=&quot;ph-fill ph-fire&quot;></i> Student Vendor Discounts Live Now on De-Ade", "Hi UniAbuja family <i class=&quot;ph-fill ph-fire&quot;></i>\n\nVerified student vendors are running discounts right now on De-Ade Market!"],
-    study: ["<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Exam / CBT Reminder from De-Ade Study Hub", "Hi UniAbuja family <i class=&quot;ph-duotone ph-graduation-cap&quot;></i>\n\nPractise timed CBTs and download department past questions inside De-Ade Study Hub."],
+    event: ["<i class=\'ph-duotone ph-confetti\'></i> Happening on Campus · De-Ade Pulse", "Hi UniAbuja family <i class=\'ph-duotone ph-confetti\'></i>\n\nA new event just landed on De-Ade Pulse.\n\nEVENT: \nDATE: \nTIME: \nVENUE: \n\nOpen De-Ade Pulse for full details."],
+    promo: ["<i class=\'ph-fill ph-fire\'></i> Student Vendor Discounts Live Now on De-Ade", "Hi UniAbuja family <i class=\'ph-fill ph-fire\'></i>\n\nVerified student vendors are running discounts right now on De-Ade Market!"],
+    study: ["<i class=\'ph-duotone ph-graduation-cap\'></i> Exam / CBT Reminder from De-Ade Study Hub", "Hi UniAbuja family <i class=\'ph-duotone ph-graduation-cap\'></i>\n\nPractise timed CBTs and download department past questions inside De-Ade Study Hub."],
     blank: ["De-Ade · UniAbuja Announcement", ""]
   };
   const t = T[k] || T.update; s.value = t[0]; b.value = t[1];
@@ -615,14 +619,29 @@ export function promoteUser(uid, role) {
   if (!isAdmin()) return;
   const u = state.users.find(x => x.id === uid); if (!u) return;
   u.role = role;
+  if (role === "staff") u.staffApproved = true;
+  if (role === "staff_pending") u.staffApproved = false;
   if (role === "admin") u.adminPromotedSig = polyDigest(u.id + "::admin-grant", "de-ade-master-v26");
   u.roleSig = signSessionRole(u.id, u.email, role, u.pw);
   persist(); Sound.chime(); toast(u.name + " role updated to " + role); renderStage();
 }
 
+export function approveStaffUser(uid) {
+  if (!isAdmin()) return;
+  const u = state.users.find(x => x && x.id === uid);
+  if (!u) return;
+  if (u.role !== "staff_pending" && u.role !== "staff") { toast("That account is not a pending staff registration"); return; }
+  u.role = "staff";
+  u.staffApproved = true;
+  u.roleSig = signSessionRole(u.id, u.email, "staff", u.pw);
+  persist(); Sound.chime();
+  toast("✓ " + u.name + " approved as Staff / Lecturer");
+  closeModal(); renderStage();
+}
+
 export function confirmWipe() {
   if (!isAdmin()) return;
-  openModal(`${modalHead("<i class=&quot;ph-fill ph-warning&quot;></i> Wipe All Demo Data?", "ph-warning-octagon")}
+  openModal(`${modalHead("<i class=\'ph-fill ph-warning\'></i> Wipe All Demo Data?", "ph-warning-octagon")}
     <div style="padding:12px;border-radius:10px;background:rgba(239,68,68,.12);border:1.5px solid var(--danger);margin-bottom:14px">
       <div style="font-weight:800;font-size:14px;margin-bottom:4px">This clears demo stores, events, ads and notifications.</div>
       <p style="font-size:12px;color:var(--text-sub);line-height:1.5">Accounts and payment config are kept.</p></div>

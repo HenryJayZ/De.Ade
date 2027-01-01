@@ -32,7 +32,8 @@ function mapVisible() {
     const okQ = !q || (v.name + " " + v.location + " " + v.category + " " + v.desc).toLowerCase().indexOf(q) >= 0;
     return okZ && okQ;
   }));
-  const lms = state.mapPinTypeFilter === "stores" ? [] : (state.mapSoloLandmarkId ? LANDMARKS.filter(l => l.id === state.mapSoloLandmarkId) : LANDMARKS.filter(l => {
+  const verifiedLandmarks = LANDMARKS.filter(l => l && l.verified !== false);
+  const lms = state.mapPinTypeFilter === "stores" ? [] : (state.mapSoloLandmarkId ? verifiedLandmarks.filter(l => l.id === state.mapSoloLandmarkId) : verifiedLandmarks.filter(l => {
     const okZ = state.mapZoneFilter === "all" || l.zone === "all" || l.zone === state.mapZoneFilter;
     const okQ = !q || (l.name + " " + l.category + " " + l.desc).toLowerCase().indexOf(q) >= 0;
     return okZ && okQ;
@@ -43,7 +44,7 @@ function mapVisible() {
 export function renderMap() {
   const { stores, lms, q } = mapVisible();
   const zm = ZONES_META[state.mapZoneFilter] || ZONES_META.all;
-  const zonePills = [["all", "<i class=&quot;ph-duotone ph-map-trifold&quot;></i> All UniAbuja"], ["faculty", "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Faculties / SLT"], ["adelabu", "<i class=&quot;ph-duotone ph-bowl-food&quot;></i> Adelabu Market & SUB"], ["plaza", "<i class=&quot;ph-fill ph-lightning&quot;></i> Plaza & Studios"], ["hostel", "<i class=&quot;ph-duotone ph-house&quot;></i> Hostels & Clinic"], ["mini", "<i class=&quot;ph-duotone ph-van&quot;></i> Mini Campus"]]
+  const zonePills = [["all", "<i class=\'ph-duotone ph-map-trifold\'></i> All UniAbuja"], ["faculty", "<i class=\'ph-duotone ph-graduation-cap\'></i> Faculties / SLT"], ["adelabu", "<i class=\'ph-duotone ph-bowl-food\'></i> Adelabu Market & SUB"], ["plaza", "<i class=\'ph-fill ph-lightning\'></i> Plaza & Studios"], ["hostel", "<i class=\'ph-duotone ph-house\'></i> Hostels & Clinic"], ["mini", "<i class=\'ph-duotone ph-van\'></i> Mini Campus"]]
     .map(z => `<button class="filter-pill ${state.mapZoneFilter === z[0] ? "active" : ""}" data-act="map-zone" data-z="${z[0]}">${z[1]}</button>`).join("");
   const stage = state.mapLayerStyle === "google"
     ? `<iframe src="https://maps.google.com/maps?q=${zm.g}&t=h&z=${zm.zoom}&ie=UTF8&iwloc=&output=embed" style="width:100%;height:400px;border:0;display:block" allowfullscreen loading="lazy" referrerpolicy="no-referrer-when-downgrade" title="Google Maps UniAbuja"></iframe>`
@@ -58,14 +59,14 @@ export function renderMap() {
           <div class="study-square-icon" style="background:rgba(245,158,11,.16);border:1.5px solid var(--amber);color:var(--amber)"><i class="ph-duotone ph-storefront"></i></div>
           <div class="study-square-title">Campus Stores &amp; Stalls</div><div class="study-square-sub">Vendor pins &amp; people on the map</div></div>
         <div class="study-square-box reveal" data-act="map-sub" data-sub="landmarks">
-          <span class="study-square-badge">${LANDMARKS.length} Places</span>
+          <span class="study-square-badge">${LANDMARKS.filter(l => l && l.verified !== false).length} Places</span>
           <div class="study-square-icon" style="background:rgba(56,189,248,.16);border:1.5px solid #38BDF8;color:#38BDF8"><i class="ph-duotone ph-buildings"></i></div>
           <div class="study-square-title">School Locations &amp; Buildings</div><div class="study-square-sub">Faculties, SLT, hostels &amp; clinic</div></div>
       </div>`;
   } else if (state.mapSubTab === "stores" || (q && state.mapPinTypeFilter !== "landmarks")) {
     bottom = `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;flex-wrap:wrap;gap:6px">
         <button class="btn-emerald-outline" style="height:31px;padding:0 11px" data-act="map-sub" data-sub="boxes"><i class="ph-bold ph-arrow-left"></i><span>Back</span></button>
-        <div style="font-size:12.5px;font-weight:800;color:var(--amber)"><i class=&quot;ph-duotone ph-storefront&quot;></i> Campus Stores &amp; Stalls (${stores.length})</div>
+        <div style="font-size:12.5px;font-weight:800;color:var(--amber)"><i class=\'ph-duotone ph-storefront\'></i> Campus Stores &amp; Stalls (${stores.length})</div>
         <button class="btn-emerald-outline" style="height:29px;padding:0 10px;font-size:10.5px" data-act="map-sub" data-sub="landmarks">School Locations →</button></div>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:6px;margin-bottom:12px">
         ${stores.map((v, i) => { const c = vendorCoords(v, i); return `<div class="map-zone-card reveal">
@@ -98,21 +99,21 @@ export function renderMap() {
   }
   return `<div class="market-control-bar">
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px">
-      <div style="min-width:0"><strong style="font-size:14.5px;display:block"><i class=&quot;ph-duotone ph-map-trifold&quot;></i> UniAbuja HD Campus Navigator</strong>
+      <div style="min-width:0"><strong style="font-size:14.5px;display:block"><i class=\'ph-duotone ph-map-trifold\'></i> UniAbuja HD Campus Navigator</strong>
       <span style="font-size:11px;color:var(--text-muted)">Satellite, street &amp; Google layers · tap any pin for directions.</span></div>
       <div style="display:flex;gap:4px;flex-wrap:wrap">
         <button class="filter-pill ${state.mapLayerStyle === "satellite" ? "active" : ""}" data-act="map-layer" data-l="satellite">🛰️ Satellite</button>
-        <button class="filter-pill ${state.mapLayerStyle === "street" ? "active" : ""}" data-act="map-layer" data-l="street"><i class=&quot;ph-duotone ph-map-trifold&quot;></i> Simple</button>
-        <button class="filter-pill ${state.mapLayerStyle === "google" ? "active" : ""}" data-act="map-layer" data-l="google"><i class=&quot;ph-fill ph-map-pin&quot;></i> Google Embed</button>
+        <button class="filter-pill ${state.mapLayerStyle === "street" ? "active" : ""}" data-act="map-layer" data-l="street"><i class=\'ph-duotone ph-map-trifold\'></i> Simple</button>
+        <button class="filter-pill ${state.mapLayerStyle === "google" ? "active" : ""}" data-act="map-layer" data-l="google"><i class=\'ph-fill ph-map-pin\'></i> Google Embed</button>
         <button class="btn-amber" style="height:29px;padding:0 10px;font-size:10.5px" data-act="pin-stall"><i class="ph-bold ph-map-pin"></i><span>${state.pinningStallMode ? "Tap Map Now…" : "Pin a Stall"}</span></button>
-        <button class="btn-emerald-outline" style="height:29px;padding:0 10px;font-size:10.5px" data-act="gps-near"><i class=&quot;ph-fill ph-map-pin&quot;></i> My GPS</button>
+        <button class="btn-emerald-outline" style="height:29px;padding:0 10px;font-size:10.5px" data-act="gps-near"><i class=\'ph-fill ph-map-pin\'></i> My GPS</button>
         <button class="btn-emerald-outline" style="height:29px;padding:0 10px;font-size:10.5px" data-act="map-reset"><i class="ph-bold ph-arrows-counter-clockwise"></i><span>Reset</span></button></div></div>
     <div style="display:flex;gap:5px;align-items:center;margin-bottom:5px">
       <div class="search-wrap"><i class="ph-bold ph-magnifying-glass search-icon"></i>
         <input type="search" id="mapSearchInput" class="search-input" autocomplete="off" placeholder="Search any store, faculty, SLT, Senate, clinic or hostel…" value="${esc(state.mapSearchQuery)}"></div>
       ${state.mapSearchQuery ? '<button class="btn-emerald-outline" data-act="map-clear-q" style="flex-shrink:0">Clear</button>' : ""}</div>
-    ${state.pinningStallMode ? '<div style="background:rgba(245,158,11,.16);border:1px solid var(--amber);padding:6px 9px;border-radius:7px;font-size:11px;font-weight:700;color:var(--amber);margin-bottom:6px"><i class=&quot;ph-fill ph-push-pin&quot;></i> Stall mapping mode: tap the exact roof/walkway below to pin real GPS coordinates to your store.</div>' : ""}
-    ${state.mapSoloStoreId || state.mapSoloLandmarkId ? `<div style="background:rgba(52,211,153,.14);border:1.5px solid var(--em);padding:6px 9px;border-radius:7px;font-size:11px;font-weight:800;color:var(--em);margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><span><i class=&quot;ph-bold ph-target&quot;></i> Pinpointing a single location</span><button class="btn-amber" style="height:25px;padding:0 9px;font-size:10px" data-act="map-reset">✕ Show All Pins</button></div>` : ""}
+    ${state.pinningStallMode ? '<div style="background:rgba(245,158,11,.16);border:1px solid var(--amber);padding:6px 9px;border-radius:7px;font-size:11px;font-weight:700;color:var(--amber);margin-bottom:6px"><i class=\'ph-fill ph-push-pin\'></i> Stall mapping mode: tap the exact roof/walkway below to pin real GPS coordinates to your store.</div>' : ""}
+    ${state.mapSoloStoreId || state.mapSoloLandmarkId ? `<div style="background:rgba(52,211,153,.14);border:1.5px solid var(--em);padding:6px 9px;border-radius:7px;font-size:11px;font-weight:800;color:var(--em);margin:6px 0;display:flex;justify-content:space-between;align-items:center;gap:6px"><span><i class=\'ph-bold ph-target\'></i> Pinpointing a single location</span><button class="btn-amber" style="height:25px;padding:0 9px;font-size:10px" data-act="map-reset">✕ Show All Pins</button></div>` : ""}
     <div class="smart-row">${zonePills}</div></div>
   <div class="campus-map-wrap" style="margin-bottom:10px">${stage}</div>${bottom}`;
 }
@@ -139,7 +140,7 @@ export function initLeaflet() {
         <div style="font-size:10.5px;font-weight:700;margin-bottom:4px">${esc(l.category)}</div>
         <div style="font-size:11px;margin-bottom:8px">${esc(l.desc)}</div>
         <a href="https://www.google.com/maps/dir/?api=1&destination=${l.lat},${l.lng}" target="_blank" rel="noopener" class="btn-amber" style="width:100%;height:29px;font-size:10.5px;text-decoration:none">Walk / Drive Directions</a>
-        <button class="btn-emerald-outline" style="width:100%;height:29px;font-size:10.5px;margin-top:5px" data-act="map-locate" data-l="${l.id}"><i class=&quot;ph-bold ph-target&quot;></i> Pinpoint Only This Building</button></div>`);
+        <button class="btn-emerald-outline" style="width:100%;height:29px;font-size:10.5px;margin-top:5px" data-act="map-locate" data-l="${l.id}"><i class=\'ph-bold ph-target\'></i> Pinpoint Only This Building</button></div>`);
   });
   stores.forEach((v, i) => {
     const c = vendorCoords(v, i), solo = state.mapSoloStoreId === v.id;
@@ -155,7 +156,7 @@ export function initLeaflet() {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">
           <button class="btn-amber" style="height:29px;font-size:10.5px" data-act="store" data-v="${v.id}">Open Store</button>
           <a href="https://www.google.com/maps/dir/?api=1&destination=${c.lat},${c.lng}" target="_blank" rel="noopener" class="btn-emerald-outline" style="height:29px;font-size:10.5px;text-decoration:none">Directions</a>
-          <button class="btn-emerald-outline" style="height:28px;font-size:10.5px;grid-column:1/-1" data-act="map-focus" data-v="${v.id}"><i class=&quot;ph-bold ph-target&quot;></i> Pinpoint Only This Person</button></div></div>`);
+          <button class="btn-emerald-outline" style="height:28px;font-size:10.5px;grid-column:1/-1" data-act="map-focus" data-v="${v.id}"><i class=\'ph-bold ph-target\'></i> Pinpoint Only This Person</button></div></div>`);
   });
   map.on("click", e => {
     if (!state.pinningStallMode) return;
@@ -300,7 +301,7 @@ export function openLiveLocation(vid) {
 }
 
 export function focusLandmark(lid) {
-  const l = LANDMARKS.find(x => x.id === lid); if (!l) return;
+  const l = LANDMARKS.find(x => x.id === lid); if (!l || l.verified === false) return;
   Sound.tone(540, .04);
   state.mapSoloLandmarkId = lid; state.mapSoloStoreId = null; state.mapPinTypeFilter = "landmarks"; state.mapSubTab = "landmarks";
   if (state.mapLayerStyle === "google") state.mapLayerStyle = "satellite";
@@ -368,7 +369,7 @@ export async function handleKekeWaitlist() {
     Sound.err();
     if (fb) {
       fb.style.display = "block";
-      fb.innerHTML = `<strong style="color:var(--amber);display:block;margin-bottom:3px"><i class=&quot;ph-fill ph-warning&quot;></i> System Notifications Unavailable</strong>Seems your browser doesn't support system push alerts on this connection. Open <b>https://de-ade.vercel.app</b> in Chrome/Safari and tap below to try again.`;
+      fb.innerHTML = `<strong style="color:var(--amber);display:block;margin-bottom:3px"><i class=\'ph-fill ph-warning\'></i> System Notifications Unavailable</strong>Seems your browser doesn't support system push alerts on this connection. Open <b>https://de-ade.vercel.app</b> in Chrome/Safari and tap below to try again.`;
     }
     toast("System notifications unavailable here · try again on HTTPS");
     return;
@@ -381,7 +382,7 @@ export async function handleKekeWaitlist() {
     Sound.err();
     if (fb) {
       fb.style.display = "block";
-      fb.innerHTML = `<strong style="color:var(--danger);display:block;margin-bottom:3px"><i class=&quot;ph-fill ph-warning&quot;></i> Seems you didn't allow notifications!</strong>You clicked "Don't Allow" or dismissed the permission prompt, so we can't alert your phone yet. ${perm === "denied" ? "Tap the lock/tune icon next to the URL bar to set Notifications to <b>Allow</b>, then click below to try again:" : "Click the button below and tap <b>Allow</b> on the system prompt:"}`;
+      fb.innerHTML = `<strong style="color:var(--danger);display:block;margin-bottom:3px"><i class=\'ph-fill ph-warning\'></i> Seems you didn't allow notifications!</strong>You clicked "Don't Allow" or dismissed the permission prompt, so we can't alert your phone yet. ${perm === "denied" ? "Tap the lock/tune icon next to the URL bar to set Notifications to <b>Allow</b>, then click below to try again:" : "Click the button below and tap <b>Allow</b> on the system prompt:"}`;
     }
     if (btn) btn.innerHTML = `<i class="ph-bold ph-arrows-clockwise"></i><span>Didn't Allow Notifications? Click Here to Try Again</span>`;
     toast("Seems you didn't allow notifications · click to try again", 3400);

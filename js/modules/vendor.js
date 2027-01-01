@@ -116,7 +116,7 @@ export function renderVendorStudio() {
         ${s.liveLocationSharing ? `<button class="btn-danger-outline" data-act="stop-live-location" data-v="${s.id}"><i class="ph-bold ph-stop-circle"></i><span>Stop Sharing</span></button>` : ""}
         <button class="btn-danger-outline" data-act="confirm-delete-store" data-v="${s.id}"><i class="ph-bold ph-trash"></i><span>Delete Store</span></button></div></div></div>
   <div style="padding:10px;margin-bottom:10px;background:var(--bg-surface);border:var(--card-border);border-radius:11px">
-    <h3 style="margin-bottom:7px;font-size:14px"><i class=&quot;ph-duotone ph-plus-circle&quot;></i> Add a 1:1 Product (${userProductCount()}/${FREE_PRODUCT_LIMIT} free · ₦${EXTRA_PRODUCT_FEE} per extra ${PRODUCT_PACK_SIZE}) to ${esc(s.name)}</h3>
+    <h3 style="margin-bottom:7px;font-size:14px"><i class=\'ph-duotone ph-plus-circle\'></i> Add a 1:1 Product (${userProductCount()}/${FREE_PRODUCT_LIMIT} free · ₦${EXTRA_PRODUCT_FEE} per extra ${PRODUCT_PACK_SIZE}) to ${esc(s.name)}</h3>
     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:6px;margin-bottom:6px">
       <div><label style="font-size:11px;color:var(--text-sub);font-weight:700;display:block;margin-bottom:2px">Product Name</label><input id="spName" class="form-control" placeholder="Nike Air Force 1 / Party Jollof"></div>
       <div><label style="font-size:11px;color:var(--text-sub);font-weight:700;display:block;margin-bottom:2px">Price (₦)</label><input id="spPrice" type="number" class="form-control" placeholder="18000"></div>
@@ -127,7 +127,7 @@ export function renderVendorStudio() {
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:2px;gap:4px">
           <label style="font-size:11px;color:var(--text-sub);font-weight:700">1:1 Product Photos (${state.tempUploadedMediaItems.filter(m => m.type !== "video").length}/${maxSlots} slots)</label>
           <div style="display:flex;gap:4px">
-            <button type="button" class="btn-emerald-outline" style="height:22px;padding:0 7px;font-size:9.5px" data-act="pick-template" data-target="product-pic"><i class=&quot;ph-duotone ph-image&quot;></i> Template</button>
+            <button type="button" class="btn-emerald-outline" style="height:22px;padding:0 7px;font-size:9.5px" data-act="pick-template" data-target="product-pic"><i class=\'ph-duotone ph-image\'></i> Template</button>
             <button type="button" class="btn-amber" style="height:22px;padding:0 7px;font-size:9.5px" data-act="pay" data-amount="${EXTRA_SLOT_FEE}" data-purpose="extra-img-slot">+1 Slot (₦200)</button>
           </div>
         </div>
@@ -164,7 +164,7 @@ function renderDraftMediaArranger() {
     </div>
     <div class="media-arranger-grid">
       ${items.map((m, i) => `<div class="media-arranger-item ${i === 0 ? "first-cover" : ""}" style="width:128px;flex:0 0 128px">
-        <span class="media-arranger-badge">${i === 0 ? "#1 Cover" : (m.type === "video" ? "<i class=&quot;ph-duotone ph-film-strip&quot;></i> #" + (i + 1) : "#" + (i + 1))}</span>
+        <span class="media-arranger-badge">${i === 0 ? "#1 Cover" : (m.type === "video" ? "<i class=\'ph-duotone ph-film-strip\'></i> #" + (i + 1) : "#" + (i + 1))}</span>
         <button type="button" class="media-arranger-del" data-act="draft-media-del" data-idx="${i}" title="Remove">✕</button>
         ${m.type === "video"
           ? `<video src="${esc(m.url)}" class="media-arranger-thumb" muted playsinline></video>`
@@ -212,7 +212,7 @@ export function renderArrangeProductModal() {
     </div>
     <div class="media-arranger-grid" style="margin-bottom:12px">
       ${items.map((m, i) => `<div class="media-arranger-item ${i === 0 ? "first-cover" : ""}" style="width:132px;flex:0 0 132px">
-        <span class="media-arranger-badge">${i === 0 ? "#1 Cover" : (m.type === "video" ? "<i class=&quot;ph-duotone ph-film-strip&quot;></i> #" + (i + 1) : "#" + (i + 1))}</span>
+        <span class="media-arranger-badge">${i === 0 ? "#1 Cover" : (m.type === "video" ? "<i class=\'ph-duotone ph-film-strip\'></i> #" + (i + 1) : "#" + (i + 1))}</span>
         ${items.length > 1 ? `<button type="button" class="media-arranger-del" data-act="prod-media-del" data-idx="${i}" title="Remove">✕</button>` : ""}
         ${m.type === "video"
           ? `<video src="${esc(m.url)}" class="media-arranger-thumb" style="height:82px" muted playsinline></video>`
@@ -288,7 +288,7 @@ function renderCreateStore() {
           <label style="margin-bottom:0">Primary Store Address (free) *</label>
           <div style="display:flex;gap:4px;flex-wrap:wrap">
             <button type="button" class="btn-emerald-outline" style="height:25px;padding:0 8px;font-size:10px" data-act="online-store">No Physical Stall (Online / Hostel)</button>
-            <button type="button" class="btn-amber" style="height:25px;padding:0 8px;font-size:10px" data-act="gps-confirm"><i class=&quot;ph-fill ph-map-pin&quot;></i> Confirm via GPS</button></div></div>
+            <button type="button" class="btn-amber" style="height:25px;padding:0 8px;font-size:10px" data-act="gps-confirm"><i class=\'ph-fill ph-map-pin\'></i> Confirm via GPS</button></div></div>
         <input id="csLoc" class="form-control" placeholder="Adelabu Stall 8 OR Online / Hostel Delivery Only">
         <div id="gpsStatus" style="font-size:10.5px;color:var(--em);font-weight:700;margin-top:3px;display:none"></div></div>
       <div class="form-group">
@@ -300,7 +300,7 @@ function renderCreateStore() {
       <div style="background:var(--bg-elevated);border:1.5px dashed var(--amber);border-radius:10px;padding:10px;margin:10px 0">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
           <strong style="font-size:12px;color:var(--amber)"><i class="ph-fill ph-sparkle"></i> Add Your First Product (Makes Your Store Live on Market Immediately)</strong>
-          <button type="button" class="btn-emerald-outline" style="height:24px;padding:0 8px;font-size:10px" data-act="pick-template" data-target="product-pic"><i class=&quot;ph-duotone ph-image&quot;></i> Pick Template Product Photo</button>
+          <button type="button" class="btn-emerald-outline" style="height:24px;padding:0 8px;font-size:10px" data-act="pick-template" data-target="product-pic"><i class=\'ph-duotone ph-image\'></i> Pick Template Product Photo</button>
         </div>
         <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:8px">
           <div class="form-group"><label>First Product Name *</label><input id="csFirstProdName" class="form-control" placeholder="e.g. Special Shawarma / Bone Straight Wig"></div>
@@ -393,7 +393,7 @@ export async function submitNewStore() {
   state.tempUploadedProductPics = []; state.tempUploadedProductVideo = ""; state.tempUploadedMediaItems = [];
   persist(); Sound.chime();
   Analytics.trackAction("store_create");
-  addNotification(v.name, `New Campus Store Live: ${v.name} just launched with "${firstProdName}" (${naira(firstProdPrice)})!`, "<i class=&quot;ph-duotone ph-confetti&quot;></i> Store Launched: " + v.name);
+  addNotification(v.name, `New Campus Store Live: ${v.name} just launched with "${firstProdName}" (${naira(firstProdPrice)})!`, "<i class=\'ph-duotone ph-confetti\'></i> Store Launched: " + v.name);
   toast(" " + v.name + " is live on Market!");
   renderStage();
 }
@@ -466,7 +466,7 @@ export function publishProduct() {
   state.tempUploadedProductPics = []; state.tempUploadedProductVideo = ""; state.tempUploadedMediaItems = [];
   persist();
   Analytics.trackAction("product_publish");
-  addNotification(s.name, `New Product Alert: ${name} (${naira(price)}) just dropped in ${s.name}.`, "<i class=&quot;ph-duotone ph-storefront&quot;></i> New Product in " + s.name);
+  addNotification(s.name, `New Product Alert: ${name} (${naira(price)}) just dropped in ${s.name}.`, "<i class=\'ph-duotone ph-storefront\'></i> New Product in " + s.name);
   Sound.chime(); toast(name + " published with arranged media"); renderStage();
 }
 
@@ -500,7 +500,7 @@ export function applyDiscount(vid, idx, pct) {
   if (n <= 0) { p.price = base; p.oldPrice = null; p.discountPct = 0; toast("Discount removed"); }
   else {
     p.oldPrice = base; p.discountPct = n; p.price = Math.round(base * (1 - n / 100));
-    addNotification(v.name, `Discount Alert: ${p.name} is now ${n}% OFF (${naira(p.price)} instead of ${naira(base)}).`, `<i class=&quot;ph-fill ph-fire&quot;></i> ${n}% OFF at ${v.name}!`);
+    addNotification(v.name, `Discount Alert: ${p.name} is now ${n}% OFF (${naira(p.price)} instead of ${naira(base)}).`, `<i class=\'ph-fill ph-fire\'></i> ${n}% OFF at ${v.name}!`);
     toast(n + "% discount applied & followers alerted");
   }
   p.updatedAt = Date.now(); v.updatedAt = Date.now();
@@ -609,7 +609,7 @@ export function sendBlast() {
   const s = myStore() || state.vendors[0];
   const msg = requireSafeText((($("blastText") || {}).value) || "", "Alert Message", 3, 280);
   if (!msg) return;
-  closeModal(); addNotification(s.name, msg, "<i class=&quot;ph-duotone ph-megaphone&quot;></i> " + s.name + " Alert");
+  closeModal(); addNotification(s.name, msg, "<i class=\'ph-duotone ph-megaphone\'></i> " + s.name + " Alert");
   toast("Alert broadcast to your followers");
 }
 

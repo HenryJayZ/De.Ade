@@ -6,15 +6,15 @@ import { Analytics } from "../analytics.js";
 import { closeModal, modalHead, openModal, renderStage } from "../ui.js";
 
 export function renderStudy() {
-  const tp = state.tutorProfile, subCount = (Number(tp.followersCount) || 418) + (state.followedTutor ? 1 : 0);
+  const tp = state.tutorProfile || {};
   const TUTOR_COVER = "linear-gradient(135deg, rgba(6,25,15,0.88), rgba(24,56,38,0.92)), url('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=900&q=80')";
 
   if (state.studySubTab === "cbt") {
     return `<div class="market-control-bar" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
       <button class="btn-emerald-outline" style="height:33px;padding:0 11px" data-act="study-sub" data-sub="hub"><i class="ph-bold ph-arrow-left"></i><span>Back to Study Hub</span></button>
-      ${isTutorOrAdmin() ? `<button class="btn-amber" style="height:33px;padding:0 12px" data-act="create-cbt"><i class="ph-bold ph-plus-circle"></i><span>+ Create Class CBT</span></button>` : `<span class="soon-tag" style="font-size:10px;padding:4px 9px"><i class=&quot;ph-bold ph-lock&quot;></i> Staff / Tutor / Admin only</span>`}</div>
+      ${isTutorOrAdmin() ? `<button class="btn-amber" style="height:33px;padding:0 12px" data-act="create-cbt"><i class="ph-bold ph-plus-circle"></i><span>+ Create Class CBT</span></button>` : `<span class="soon-tag" style="font-size:10px;padding:4px 9px"><i class=\'ph-bold ph-lock\'></i> Staff / Tutor / Admin only</span>`}</div>
     <div style="background:var(--bg-surface);border:1.5px solid var(--amber);border-radius:12px;padding:12px">
-      <strong style="font-size:15px;display:block;margin-bottom:2px"><i class=&quot;ph-duotone ph-desktop&quot;></i> Practice &amp; Create Class CBT</strong>
+      <strong style="font-size:15px;display:block;margin-bottom:2px"><i class=\'ph-duotone ph-desktop\'></i> Practice &amp; Create Class CBT</strong>
       <p style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px">Pick a course to launch the timed CBT simulator with instant grading &amp; tutor explanations.</p>
       <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(275px,1fr));gap:7px">
         ${state.cbtQuizzes.map(q => `<div class="map-zone-card reveal" style="border-color:rgba(245,158,11,.55)">
@@ -22,7 +22,7 @@ export function renderStudy() {
             <div style="width:42px;height:42px;border-radius:10px;background:rgba(245,158,11,.16);border:1.5px solid var(--amber);display:flex;align-items:center;justify-content:center;font-size:20px;color:var(--amber);flex-shrink:0"><i class="ph-duotone ph-desktop"></i></div>
             <div style="min-width:0"><div style="font-weight:800;font-size:13px">${esc(q.courseCode)} · ${esc(q.title)}</div>
             <div style="font-size:11px;color:var(--em);font-weight:700">${(q.questions || []).length} Questions · ⏱️ ${q.durationMins} min · ${esc(q.author)}</div></div></div>
-          <button class="btn-amber" style="height:33px;padding:0 12px;font-size:11px;flex-shrink:0" data-act="start-cbt" data-q="${q.id}"><i class="ph-bold ph-play-circle"></i><span>Practice</span></button>${isAdmin() ? `<button class="btn-danger-outline" style="height:33px;padding:0 9px;font-size:11px;flex-shrink:0" data-act="admin-del-cbt-view" data-q="${q.id}" title="Admin delete quiz"><i class=&quot;ph-bold ph-trash&quot;></i></button>` : ""}</div>`).join("")}
+          <button class="btn-amber" style="height:33px;padding:0 12px;font-size:11px;flex-shrink:0" data-act="start-cbt" data-q="${q.id}"><i class="ph-bold ph-play-circle"></i><span>Practice</span></button>${isAdmin() ? `<button class="btn-danger-outline" style="height:33px;padding:0 9px;font-size:11px;flex-shrink:0" data-act="admin-del-cbt-view" data-q="${q.id}" title="Admin delete quiz"><i class=\'ph-bold ph-trash\'></i></button>` : ""}</div>`).join("")}
       </div></div>`;
   }
 
@@ -53,14 +53,14 @@ export function renderStudy() {
       <h3 style="font-size:16px;margin-bottom:4px;display:flex;align-items:center;gap:6px"><i class="ph-duotone ph-upload-simple" style="color:var(--amber)"></i><span>Donate a PDF / Past Question / Lecturer Handout</span></h3>
       <p style="font-size:11.5px;color:var(--text-muted);margin-bottom:10px">Allocate your document to the exact Department &amp; Course. Your name is honoured on the card forever.</p>
       <div style="background:rgba(245,158,11,.14);border:1.5px solid var(--amber);padding:10px;border-radius:10px;margin-bottom:10px">
-        <div style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class=&quot;ph-fill ph-crown&quot;></i> Automatic VIP Donor Recognition</div>
+        <div style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class=\'ph-fill ph-crown\'></i> Automatic VIP Donor Recognition</div>
         <div style="font-size:12.5px;font-weight:800;margin-top:2px">Credited to: <span style="color:var(--em)">${esc(donor)}</span></div></div>
       <div class="form-group"><label> Allocate to Department / Faculty</label><select id="pdfDeptSelect" class="form-control">${depts.map(d => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}</select></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
         <div class="form-group"><label>Course Code</label><input id="pdfCode" class="form-control" placeholder="e.g. PHY 202 / CSC 201"></div>
         <div class="form-group"><label>Session / Year</label><input id="pdfYear" class="form-control" value="2025 / 2026"></div></div>
       <div class="form-group"><label>Document Title</label><input id="pdfTitle" class="form-control" placeholder="e.g. Solved Quantum Mechanics Past Questions & Notes"></div>
-      <div class="form-group"><label><i class=&quot;ph-duotone ph-file-text&quot;></i> Attach PDF or photo (Max 15MB)</label><input type="file" accept=".pdf,image/*" class="form-control" id="pdfFile"><div id="pdfFileSlot" style="font-size:11px;color:var(--em);font-weight:700;margin-top:3px"></div></div>
+      <div class="form-group"><label><i class=\'ph-duotone ph-file-text\'></i> Attach PDF or photo (Max 15MB)</label><input type="file" accept=".pdf,image/*" class="form-control" id="pdfFile"><div id="pdfFileSlot" style="font-size:11px;color:var(--em);font-weight:700;margin-top:3px"></div></div>
       <div class="form-group"><label>Key summary / question snippet (for zero-data offline reading)</label><textarea id="pdfSnippet" class="form-control" rows="3" placeholder="Paste key questions, formulas or summary notes…"></textarea></div>
       <button class="btn-amber wide-btn" data-act="submit-pdf"><i class="ph-bold ph-hand-heart"></i><span>Publish to Department Vault (Credit My Name)</span></button></div>`;
   }
@@ -88,8 +88,8 @@ export function renderStudy() {
             <button class="btn-card-store" data-act="toggle-offline" data-code="${esc(pq.code)}">${off ? "Saved ✓" : "Save Offline"}</button>
             <button class="btn-card-order" data-act="open-pq" data-code="${esc(pq.code)}">Read PDF</button></div>
           ${isPdfOwner(pq) || isAdmin() ? `<div style="display:flex;gap:4px;flex-wrap:wrap;padding:0 6px 8px">
-            ${isPdfOwner(pq) ? `<button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="owner-edit-pdf" data-pq="${pq.id}"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Edit</button><button class="btn-danger-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="owner-del-pdf" data-pq="${pq.id}"><i class=&quot;ph-bold ph-trash&quot;></i> Delete</button>` : ""}
-            ${isAdmin() ? `<button class="btn-amber" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-edit-pdf" data-pq="${pq.id}"><i class=&quot;ph-bold ph-pencil-simple&quot;></i> Admin</button><button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-hide-pdf-view" data-pq="${pq.id}">${pq.hiddenByAdmin ? "Unhide" : "Hide"}</button><button class="btn-danger-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-del-pdf-view" data-pq="${pq.id}"><i class=&quot;ph-bold ph-trash&quot;></i></button>` : ""}
+            ${isPdfOwner(pq) ? `<button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="owner-edit-pdf" data-pq="${pq.id}"><i class=\'ph-bold ph-pencil-simple\'></i> Edit</button><button class="btn-danger-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="owner-del-pdf" data-pq="${pq.id}"><i class=\'ph-bold ph-trash\'></i> Delete</button>` : ""}
+            ${isAdmin() ? `<button class="btn-amber" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-edit-pdf" data-pq="${pq.id}"><i class=\'ph-bold ph-pencil-simple\'></i> Admin</button><button class="btn-emerald-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-hide-pdf-view" data-pq="${pq.id}">${pq.hiddenByAdmin ? "Unhide" : "Hide"}</button><button class="btn-danger-outline" style="height:26px;padding:0 8px;font-size:9.5px" data-act="admin-del-pdf-view" data-pq="${pq.id}"><i class=\'ph-bold ph-trash\'></i></button>` : ""}
           </div>` : ""}</div></article>`;
     }).join("") : `<div style="grid-column:1/-1;text-align:center;padding:24px 12px;background:var(--bg-surface);border:var(--card-border);border-radius:12px">
         <div style="font-weight:800;font-size:13.5px;margin-bottom:4px">No PDFs donated for "${esc(state.pdfDeptFilter)}" yet</div>
@@ -97,24 +97,35 @@ export function renderStudy() {
         <button class="btn-amber" data-act="study-sub" data-sub="donate">+ Donate PDF</button></div>`}</div>`;
   }
 
-  return `<div class="store-profile-card reveal" style="border-radius:14px;border:1.5px solid var(--amber);overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow-soft)">
+  const liveTutor = !!tp.publishLive;
+  const tutorCanEdit = isTutorOrAdmin();
+  const tutorTitle = tp.title || "Campus Tutorials";
+  const tutorDesc = tp.desc || "Campus Tutorials are coming soon. Tutorial schedules, venues, courses and packages will appear here once published.";
+  const tutorMeta = liveTutor ? [tp.alias, tp.specialty].filter(Boolean).join(" · ") : "Upcoming / Coming Soon";
+  const coursesList = Array.isArray(tp.courses) ? tp.courses.filter(Boolean) : [];
+  const tutorCard = `<div class="store-profile-card reveal" style="border-radius:14px;border:1.5px solid var(--amber);overflow:hidden;margin-bottom:10px;box-shadow:var(--shadow-soft)">
     <div class="store-cover-banner" style="height:106px;background-image:${TUTOR_COVER}">
       <div class="store-cover-topbar">
-        <span class="gps-verified-pill" style="background:rgba(6,25,15,.9)"><i class=&quot;ph-duotone ph-graduation-cap&quot;></i> OFFICIAL ACADEMIC AMBASSADOR</span>
-        <button class="store-float-btn amber" style="height:29px;padding:0 10px;font-size:10.5px" data-act="tutor-profile"><i class="ph-bold ph-info"></i><span>View Details</span></button></div></div>
+        <span class="gps-verified-pill" style="background:rgba(6,25,15,.9)"><i class="ph-duotone ph-graduation-cap"></i> ${liveTutor ? "CAMPUS TUTORIALS" : "UPCOMING · COMING SOON"}</span>
+        ${liveTutor ? `<button class="store-float-btn amber" style="height:29px;padding:0 10px;font-size:10.5px" data-act="tutor-profile"><i class="ph-bold ph-info"></i><span>View Details</span></button>` : ""}
+      </div>
+    </div>
     <div class="store-hero-center" style="padding:0 12px 12px">
-      <div class="store-big-avatar" data-act="tutor-profile" style="width:88px;height:88px;margin-top:-44px;cursor:pointer;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#06190F,#183826);font-size:40px;color:var(--amber)"><i class="ph-duotone ph-graduation-cap"></i></div>
-      <div class="store-center-name" data-act="tutor-profile" style="cursor:pointer;font-size:17.5px"><span>${esc(tp.title)}</span><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:17px"></i></div>
-      <div class="store-center-meta" style="margin-bottom:4px">Best Campus Tutor · ★ 5.0 (${(tp.testimonials || []).length} verified 5.0 GPA results) · ${subCount} subscribers</div>
-      <div style="width:100%;max-width:460px;background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(52,211,153,.14));border:1.5px dashed var(--amber);border-radius:9px;padding:8px 10px;margin-bottom:9px">
-        <div style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class=&quot;ph-fill ph-fire&quot;></i> Book on De-Ade &amp; get the 50% discounted tutorial rate</div>
-        <div style="font-size:12.5px;font-weight:800;margin-top:1px">Normally <span style="text-decoration:line-through;color:var(--danger)">${naira(tp.normalRate)}</span>/semester · pay <span style="color:var(--em);font-size:14px">${naira(tp.appDiscountRate)}</span> through the app</div></div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:460px">
-        <button class="btn-amber" style="height:36px;font-size:11.5px" data-act="book-tutor" data-pkg="-1"><i class="ph-bold ph-whatsapp-logo"></i><span>Book Now (₦10k Deal)</span></button>
-        <button class="btn-emerald-outline" style="height:36px;font-size:11.5px" data-act="tutor-profile"><i class="ph-bold ph-sparkle"></i><span>Details &amp; Results</span></button></div>
-    </div></div>
+      <div class="store-big-avatar" ${liveTutor ? 'data-act="tutor-profile" style="cursor:pointer;' : 'style="'}width:88px;height:88px;margin-top:-44px;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#06190F,#183826);font-size:40px;color:var(--amber)"><i class="ph-duotone ph-graduation-cap"></i></div>
+      <div class="store-center-name" style="font-size:17.5px"><span>${esc(liveTutor ? tutorTitle : "Campus Tutorials")}</span>${liveTutor ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:17px"></i>' : ""}</div>
+      <div class="store-center-meta" style="margin-bottom:6px">${esc(tutorMeta)}</div>
+      <p class="store-center-desc" style="margin-bottom:10px">${esc(tutorDesc)}</p>
+      ${liveTutor && coursesList.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">${coursesList.slice(0, 8).map(c => `<span class="address-badge">${esc(c)}</span>`).join("")}</div>` : ""}
+      <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center">
+        ${liveTutor ? `<button class="btn-amber" style="height:36px;font-size:11.5px" data-act="tutor-profile"><i class="ph-bold ph-info"></i><span>View Details</span></button>` : ""}
+        ${tutorCanEdit ? `<button class="btn-emerald-outline" style="height:36px;font-size:11.5px" data-act="tutor-edit"><i class="ph-bold ph-gear-six"></i><span>Private Tutor Setup Studio</span></button>` : ""}
+      </div>
+      ${tutorCanEdit ? `<div style="font-size:10px;color:var(--text-muted);margin-top:6px">${liveTutor ? "Published live in Study Hub" : "Private preview only · turn on Publish Live in your setup studio"}</div>` : ""}
+    </div>
+  </div>`;
+  return `${tutorCard}
   <div style="margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;padding:0 2px">
-    <strong style="font-size:13px"><i class=&quot;ph-duotone ph-package&quot;></i> Study Hub Sections</strong><span style="font-size:10.5px;color:var(--em);font-weight:700">4 dedicated spaces</span></div>
+    <strong style="font-size:13px"><i class=\'ph-duotone ph-package\'></i> Study Hub Sections</strong><span style="font-size:10.5px;color:var(--em);font-weight:700">4 dedicated spaces</span></div>
   <div class="study-square-grid">
     <div class="study-square-box reveal" data-act="study-sub" data-sub="cbt">
       <span class="study-square-badge">${state.cbtQuizzes.length} Tests</span>
@@ -137,70 +148,54 @@ export function renderStudy() {
 
 export function openTutorProfile() {
   Sound.tone(560, .05);
-  const tp = state.tutorProfile, subCount = (Number(tp.followersCount) || 418) + (state.followedTutor ? 1 : 0), canEdit = isTutorOrAdmin();
+  const tp = state.tutorProfile || {};
+  const canEdit = isTutorOrAdmin();
+  const live = !!tp.publishLive;
+  if (!live && !canEdit) { toast("Campus Tutorials are coming soon"); return; }
   const TUTOR_COVER = "linear-gradient(135deg, rgba(6,25,15,0.88), rgba(24,56,38,0.92)), url('https://images.unsplash.com/photo-1509228468518-180dd4864904?auto=format&fit=crop&w=900&q=80')";
+  const courses = Array.isArray(tp.courses) ? tp.courses.filter(Boolean) : [];
+  const videos = Array.isArray(tp.youtubeVideos) ? tp.youtubeVideos.filter(v => v && v.title && safeUrl(v.url)) : [];
+  const packages = Array.isArray(tp.packages) ? tp.packages.filter(p => p && p.name && Number(p.price) > 0) : [];
   openModal(`<div class="store-profile-card">
     <div class="store-cover-banner" style="background-image:${TUTOR_COVER}">
       <div class="store-cover-topbar">
         <button class="store-float-btn" data-act="close-modal"><i class="ph-bold ph-arrow-left"></i><span>Back</span></button>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
-          ${canEdit ? `<button class="store-float-btn" data-act="tutor-alert"><i class="ph-bold ph-broadcast"></i><span>Send Venue Alert</span></button>
-          <button class="store-float-btn amber" data-act="tutor-edit"><i class="ph-bold ph-gear-six"></i><span>Manage Profile</span></button>`
-          : `<button class="store-float-btn" data-act="auth" data-tab="signin"><i class="ph-bold ph-key"></i><span>Staff / Tutor Sign In</span></button>`}</div></div></div>
+          ${canEdit ? `<button class="store-float-btn amber" data-act="tutor-edit"><i class="ph-bold ph-gear-six"></i><span>Private Setup Studio</span></button>` : ""}
+        </div>
+      </div></div>
     <div class="store-hero-center">
       <div class="store-big-avatar" style="display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#06190F,#183826);font-size:44px;color:var(--amber)"><i class="ph-duotone ph-graduation-cap"></i></div>
-      <span class="gps-verified-pill" style="margin-bottom:4px">${esc(tp.badge)}</span>
-      <div class="store-center-name"><span>${esc(tp.title)}</span><i class="ph-fill ph-seal-check" style="color:var(--em);font-size:18px"></i></div>
-      <div class="store-center-meta">${esc(tp.alias)} · ★ 5.0 · ${subCount} Alert Subscribers</div>
-      <div class="store-address-pills"><span class="address-badge"><i class="ph-fill ph-map-pin" style="color:var(--amber)"></i> ${esc(tp.currentVenueStatus || "SLT Hall 2 · 4:00 PM")}</span></div>
-      <div style="width:100%;max-width:480px;background:linear-gradient(135deg,rgba(245,158,11,.18),rgba(52,211,153,.15));border:1.5px solid var(--amber);border-radius:10px;padding:9px 11px;margin-bottom:10px;text-align:center">
-        <div style="font-size:10px;font-weight:800;color:var(--amber);text-transform:uppercase"><i class=&quot;ph-fill ph-fire&quot;></i> Exclusive De-Ade Student Discount</div>
-        <div style="font-size:13.5px;font-weight:800;margin-top:2px">Normally <span style="text-decoration:line-through;color:var(--danger)">${naira(tp.normalRate)}</span>/semester · Book in-app for <span style="color:var(--em);font-size:15px">${naira(tp.appDiscountRate)}</span></div></div>
-      <p class="store-center-desc">${esc(tp.desc)}</p>
-      <button class="follow-alert-btn ${state.followedTutor ? "following" : ""}" data-act="follow-tutor">
-        <i class="ph-bold ${state.followedTutor ? "ph-bell-ringing" : "ph-bell"}"></i>
-        <span>${state.followedTutor ? "Subscribed to Tutorial Venue & Time Alerts (" + subCount + ")" : "Follow & Subscribe for Live Tutorial Alerts (" + subCount + ")"}</span></button>
-      <div class="follow-alert-sub">Get instant alerts on when tutorials hold and exactly which hall.</div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;margin-top:4px">
-        <button class="btn-amber" style="height:37px;font-size:11.5px" data-act="book-tutor" data-pkg="-1"><i class="ph-bold ph-whatsapp-logo"></i><span>Book ${naira(tp.appDiscountRate)} (50% off)</span></button>
-        <button class="btn-emerald-outline" style="height:37px;font-size:11.5px" data-act="post-result"><i class="ph-bold ph-medal"></i><span>+ Post My Result</span></button></div>
+      <span class="gps-verified-pill" style="margin-bottom:4px">${live ? "CAMPUS TUTORIALS" : "UPCOMING · COMING SOON"}</span>
+      <div class="store-center-name"><span>${esc(tp.title || "Campus Tutorials")}</span></div>
+      <div class="store-center-meta">${esc([tp.alias, tp.specialty].filter(Boolean).join(" · ") || "Campus Tutorials")}</div>
+      ${tp.currentVenueStatus ? `<div class="store-address-pills"><span class="address-badge"><i class="ph-fill ph-map-pin" style="color:var(--amber)"></i> ${esc(tp.currentVenueStatus)}</span></div>` : ""}
+      <p class="store-center-desc">${esc(tp.desc || "Campus tutorial details will be published here soon.")}</p>
+      ${courses.length ? `<div style="display:flex;gap:5px;flex-wrap:wrap;justify-content:center;margin-bottom:10px">${courses.map(c => `<span class="address-badge">${esc(c)}</span>`).join("")}</div>` : ""}
+      ${packages.length ? `<div style="width:100%;display:grid;gap:6px;margin-bottom:8px">${packages.map((pk, i) => `<div class="store-product-row" style="margin-bottom:0"><div style="min-width:0"><div style="font-weight:800;font-size:12.5px">${esc(pk.name)}</div><div style="font-size:11px;color:var(--amber);font-weight:800">${naira(pk.price)}</div></div><button class="btn-amber" style="height:31px;padding:0 11px;font-size:11px;flex-shrink:0" data-act="book-tutor" data-pkg="${i}"><i class="ph-bold ph-whatsapp-logo"></i><span>Book</span></button></div>`).join("")}</div>` : ""}
+      ${canEdit ? `<button class="btn-amber wide-btn" style="max-width:460px" data-act="tutor-edit"><i class="ph-bold ph-gear-six"></i><span>Open Private Tutor Setup Studio</span></button>` : ""}
     </div></div>
     <div style="padding:0 10px 16px">
-      <h4 style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--amber)"><i class="ph-fill ph-youtube-logo"></i> YouTube Class Videos &amp; Lecture Links</h4>
-      <div style="margin-bottom:12px">${(tp.youtubeVideos || []).map((v, i) => `<a class="store-product-row" style="text-decoration:none;color:inherit" data-act="yt" data-i="${i}" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener">
-        <div style="display:flex;align-items:center;gap:9px;min-width:0">
-          <div style="width:38px;height:38px;border-radius:8px;background:rgba(239,68,68,.16);border:1.5px solid #EF4444;display:flex;align-items:center;justify-content:center;color:#EF4444;font-size:20px;flex-shrink:0"><i class="ph-fill ph-youtube-logo"></i></div>
-          <div style="min-width:0"><div style="font-weight:800;font-size:12px">${esc(v.title)}</div><div style="font-size:10.5px;color:var(--em);font-weight:700">▶ Watch class video on YouTube</div></div></div>
-        <i class="ph-bold ph-arrow-square-out" style="color:var(--amber)"></i></a>`).join("")}</div>
-      <h4 style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--em)"><i class="ph-duotone ph-chalkboard-teacher"></i> Book Tutorial Sessions (Direct WhatsApp)</h4>
-      <div style="margin-bottom:14px">${(tp.packages || []).map((pk, i) => `<div class="store-product-row">
-        <div style="min-width:0"><div style="font-weight:800;font-size:12.5px">${esc(pk.name)}</div><div style="font-size:11px;color:var(--amber);font-weight:800">${naira(pk.price)}</div></div>
-        <button class="btn-amber" style="height:31px;padding:0 11px;font-size:11px;flex-shrink:0" data-act="book-tutor" data-pkg="${i}"><i class="ph-bold ph-whatsapp-logo"></i><span>Book</span></button></div>`).join("")}</div>
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:8px;flex-wrap:wrap">
-        <h4 style="font-size:13.5px;font-weight:800;margin:0"><i class=&quot;ph-fill ph-trophy&quot;></i> Student Testimonials &amp; 5.0 GPA Result Proofs (${(tp.testimonials || []).length})</h4>
-        <button class="btn-amber" style="height:29px;padding:0 11px;font-size:11px" data-act="post-result"><i class="ph-bold ph-camera"></i><span>+ Add Result / Comment</span></button></div>
-      <div style="margin-bottom:12px">${(tp.testimonials || []).map(t => `<div class="review-card" style="padding:10px;margin-bottom:8px">
-        <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;flex-wrap:wrap;margin-bottom:4px">
-          <div><strong style="font-size:12.5px">${esc(t.studentName)}</strong><span style="font-size:11px;color:var(--em);font-weight:700;display:block">${esc(t.dept)}</span></div>
-          <span class="gps-verified-pill" style="background:rgba(245,158,11,.18);color:var(--amber);border-color:var(--amber)"> ${esc(t.gpaText || "5.00 GPA")}</span></div>
-        <p style="font-size:12px;color:var(--text-sub);line-height:1.5;margin-bottom:4px">"${esc(t.comment)}"</p>
-        ${t.resultImg ? `<div><div style="font-size:10px;color:var(--text-muted);font-weight:700;margin-top:4px"> Attached result / transcript proof:</div><img src="${esc(t.resultImg)}" class="result-proof-img" loading="lazy" alt="Result proof"></div>` : ""}</div>`).join("")}</div>
+      ${videos.length ? `<h4 style="font-size:13px;font-weight:800;margin-bottom:6px;color:var(--amber)"><i class="ph-fill ph-youtube-logo"></i> YouTube Class Videos &amp; Lecture Links</h4><div style="margin-bottom:12px">${videos.map(v => `<a class="store-product-row" style="text-decoration:none;color:inherit" href="${esc(safeUrl(v.url))}" target="_blank" rel="noopener"><div style="display:flex;align-items:center;gap:9px;min-width:0"><div style="width:38px;height:38px;border-radius:8px;background:rgba(239,68,68,.16);border:1.5px solid #EF4444;display:flex;align-items:center;justify-content:center;color:#EF4444;font-size:20px;flex-shrink:0"><i class="ph-fill ph-youtube-logo"></i></div><div style="min-width:0"><div style="font-weight:800;font-size:12px">${esc(v.title)}</div><div style="font-size:10.5px;color:var(--em);font-weight:700">Watch class video on YouTube</div></div></div><i class="ph-bold ph-arrow-square-out" style="color:var(--amber)"></i></a>`).join("")}</div>` : ""}
+      ${tp.youtubeChannelUrl && safeUrl(tp.youtubeChannelUrl) ? `<a class="btn-emerald-outline wide-btn" style="margin-bottom:10px;text-decoration:none" href="${esc(safeUrl(tp.youtubeChannelUrl))}" target="_blank" rel="noopener"><i class="ph-bold ph-youtube-logo"></i><span>Open YouTube Channel</span></a>` : ""}
+      ${!videos.length && !packages.length ? `<div class="sug-empty">Campus Tutorials are coming soon. Tutorial schedules, videos and packages will appear here once published.</div>` : ""}
     </div>`, true);
 }
 
 export function bookTutor(pkgIdx) {
-  if (!requireAuth(() => bookTutor(pkgIdx), "book the Academic Ambassador")) return;
-  const tp = state.tutorProfile, i = Number(pkgIdx);
-  const pkg = i >= 0 && tp.packages[i] ? tp.packages[i] : { name: "Full Semester Tutorial Pass (50% Off De-Ade Rate)", price: tp.appDiscountRate };
-  const me = state.currentUser ? `My name is ${state.currentUser.name} (${state.currentUser.dept}).` : "";
-  openUrl(waLink(tp.phone || DEFAULT_ORDER_WA, `Hello ${tp.title} (${tp.alias})! I am booking you through the De-Ade App for "${pkg.name}" (${naira(pkg.price)}). ${me}`));
+  if (!requireAuth(null, "contact the campus tutor")) return;
+  const tp = state.tutorProfile || {}, i = Number(pkgIdx);
+  const pkg = i >= 0 && Array.isArray(tp.packages) && tp.packages[i] ? tp.packages[i] : null;
+  const me = state.currentUser ? ` My name is ${state.currentUser.name}.` : "";
+  const msg = `Hello ${tp.title || "Campus Tutorials"}! I am enquiring through De-Ade` + (pkg ? ` for "${pkg.name}" (${naira(pkg.price)})` : " about upcoming tutorial classes") + `.${me}`;
+  openUrl(waLink(tp.phone || DEFAULT_ORDER_WA, msg));
 }
 
 export function followTutor() {
   if (!requireAuth(followTutor, "subscribe to tutorial alerts")) return;
   state.followedTutor = !state.followedTutor; persist();
   const tp = state.tutorProfile; Sound.chime();
-  if (state.followedTutor) addNotification(tp.title, `You are now subscribed to ${tp.title}! Current tutorial venue: ${tp.currentVenueStatus || "SLT Hall 2 · 4:00 PM"}`, "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Subscribed to Tutorial Alerts!");
+  if (state.followedTutor) addNotification(tp.title, `You are now subscribed to ${tp.title}! Current tutorial venue: ${tp.currentVenueStatus || "To be announced"}`, "<i class=\'ph-duotone ph-graduation-cap\'></i> Subscribed to Tutorial Alerts!");
   else toast("Unsubscribed from tutorial alerts");
   openTutorProfile();
 }
@@ -239,7 +234,7 @@ export function submitResult() {
 }
 
 export function openTutorAlert() {
-  if (!isTutorOrAdmin()) { Sound.err(); toast("Only the Academic Ambassador or an Admin can broadcast venue alerts"); return; }
+  if (!isTutorOrAdmin()) { Sound.err(); toast("Only the Campus Tutor or an Admin can broadcast venue alerts"); return; }
   Sound.chime();
   const tp = state.tutorProfile;
   openModal(`${modalHead("Send Tutorial Venue & Time Alert", "ph-bell-ringing")}
@@ -254,45 +249,80 @@ export function sendTutorAlert() {
   const tp = state.tutorProfile, g = id => ((($(id) || {}).value) || "").trim();
   const c = cleanInput(g("taCourse") || "Campus Tutorial", 80), v = cleanInput(g("taVenue") || "SLT Hall 2", 100), t = cleanInput(g("taTime") || "Starting Now", 60);
   tp.currentVenueStatus = v + " · " + t; closeModal(); persist();
-  addNotification(tp.title, `<i class=&quot;ph-duotone ph-megaphone&quot;></i> Time for Tutorial (${c})! We are currently at: ${v} (${t}). Tap to join or practise the class CBT.`, "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Tutorial Alert · " + v);
+  addNotification(tp.title, `Time for Tutorial (${c})! We are currently at: ${v} (${t}). Tap to join or practise the class CBT.`, "Tutorial Alert · " + v);
   toast("Live tutorial alert broadcast sent"); renderStage();
 }
 
 export function openTutorEdit() {
-  if (!isTutorOrAdmin()) { Sound.err(); toast("Sign in under Staff / Tutor to manage this profile"); openAuthModal("signin"); return; }
-  const tp = state.tutorProfile;
-  openModal(`${modalHead("Stevematics Ambassador Dashboard", "ph-graduation-cap")}
-    <div class="form-group"><label>Display Title</label><input id="teTitle" class="form-control" value="${esc(tp.title)}"></div>
-    <div class="form-group"><label>Alias / Brand</label><input id="teAlias" class="form-control" value="${esc(tp.alias)}"></div>
-    <div class="form-group"><label>Profile Description &amp; Track Record</label><textarea id="teDesc" class="form-control" rows="3">${esc(tp.desc)}</textarea></div>
+  if (!isTutorOrAdmin()) { Sound.err(); toast("Sign in as Tutor or Admin to open the Private Tutor Setup Studio"); openAuthModal("signin"); return; }
+  const tp = state.tutorProfile || {};
+  const ytLines = (Array.isArray(tp.youtubeVideos) ? tp.youtubeVideos : []).map(v => (v.title || "") + " | " + (v.url || "")).join("\n");
+  const pkgLines = (Array.isArray(tp.packages) ? tp.packages : []).map(p => (p.name || "") + " | " + (Number(p.price) || "")).join("\n");
+  const courseLines = (Array.isArray(tp.courses) ? tp.courses : []).join("\n");
+  openModal(`${modalHead("Private Tutor Setup Studio", "ph-graduation-cap")}
+    <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px">Edit your Campus Tutorials profile. Keep Publish Live off to show the Upcoming / Coming Soon card until you are ready.</p>
+    <label style="display:flex;align-items:center;gap:9px;padding:10px;border-radius:10px;background:rgba(245,158,11,.12);border:1.5px solid var(--amber);margin-bottom:10px;cursor:pointer;font-size:12px;font-weight:800;color:var(--amber)">
+      <input type="checkbox" id="tePublish" ${tp.publishLive ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--amber)">
+      <span>Publish Live (show full profile publicly in Study Hub)</span>
+    </label>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div class="form-group"><label>WhatsApp Number</label><input id="tePhone" class="form-control" value="${esc(tp.phone)}"></div>
-      <div class="form-group"><label>Current Venue &amp; Time</label><input id="teVenue" class="form-control" value="${esc(tp.currentVenueStatus || "")}"></div></div>
+      <div class="form-group"><label>Display Title</label><input id="teTitle" class="form-control" maxlength="80" value="${esc(tp.title || "Campus Tutorials")}"></div>
+      <div class="form-group"><label>Studio / Alias</label><input id="teAlias" class="form-control" maxlength="80" value="${esc(tp.alias || "Campus Tutorials")}"></div>
+    </div>
+    <div class="form-group"><label>Specialty / Subjects</label><input id="teSpecialty" class="form-control" maxlength="160" value="${esc(tp.specialty || "")}" placeholder="e.g. Maths, Calculus, Physics &amp; CBT Prep"></div>
+    <div class="form-group"><label>Bio / Description</label><textarea id="teDesc" class="form-control" rows="3" maxlength="600" placeholder="Tell students about your tutorial classes...">${esc(tp.desc || "")}</textarea></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <div class="form-group"><label>Normal Semester Rate (₦)</label><input id="teNormal" type="number" class="form-control" value="${tp.normalRate}"></div>
-      <div class="form-group"><label>De-Ade Discount Rate (₦)</label><input id="teDiscount" type="number" class="form-control" value="${tp.appDiscountRate}"></div></div>
-    <div class="form-group"><label>Main YouTube Channel</label><input id="teChannel" class="form-control" value="${esc(tp.youtubeChannelUrl)}"></div>
-    <div style="padding:10px;border-radius:9px;background:var(--bg-elevated);border:1px solid var(--line-border);margin-bottom:10px">
-      <strong style="font-size:12px;color:var(--amber);display:block;margin-bottom:6px">+ Attach a new YouTube class video</strong>
-      <div class="form-group"><label>Class / Topic Title</label><input id="teYtTitle" class="form-control" placeholder="MTH 102 Integration By Parts Live Class"></div>
-      <div class="form-group" style="margin-bottom:0"><label>YouTube Video URL</label><input id="teYtUrl" class="form-control" placeholder="https://youtu.be/…"></div></div>
+      <div class="form-group"><label>Venue / Schedule Status</label><input id="teVenue" class="form-control" maxlength="140" value="${esc(tp.currentVenueStatus || "")}" placeholder="e.g. SLT Hall 2 · Mondays 4:00 PM"></div>
+      <div class="form-group"><label>WhatsApp Number</label><input id="tePhone" class="form-control" maxlength="20" value="${esc(tp.phone || "")}" placeholder="09017639070"></div>
+    </div>
+    <div class="form-group"><label>Courses (one per line)</label><textarea id="teCourses" class="form-control" rows="2" placeholder="MTH 101 / 102&#10;PHY 101">${esc(courseLines)}</textarea></div>
+    <div class="form-group"><label>YouTube Videos (one per line: Title | URL)</label><textarea id="teYoutube" class="form-control" rows="3" placeholder="MTH 101 Limits Crash Course | https://youtu.be/xxxxx">${esc(ytLines)}</textarea></div>
+    <div class="form-group"><label>YouTube Channel URL (optional)</label><input id="teChannel" class="form-control" maxlength="200" value="${esc(tp.youtubeChannelUrl || "")}" placeholder="https://youtube.com/@yourchannel"></div>
+    <div class="form-group"><label>Packages (one per line: Name | Price in Naira)</label><textarea id="tePackages" class="form-control" rows="3" placeholder="Full Semester Tutorial Pass | 10000&#10;1-on-1 Exam Prep Session | 3000">${esc(pkgLines)}</textarea></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-      <button class="btn-amber" style="height:40px" data-act="save-tutor"><i class="ph-bold ph-check-circle"></i><span>Save Profile</span></button>
-      <button class="btn-emerald-outline" style="height:40px" data-act="create-cbt"><i class="ph-bold ph-desktop"></i><span>+ Create Class CBT</span></button></div>`, false);
+      <button class="btn-amber" style="height:40px" data-act="save-tutor"><i class="ph-bold ph-check-circle"></i><span>Save Setup</span></button>
+      <button class="btn-emerald-outline" style="height:40px" data-act="create-cbt"><i class="ph-bold ph-desktop"></i><span>+ Create Class CBT</span></button>
+    </div>`, false);
 }
 
 export function saveTutor() {
-  const tp = state.tutorProfile, g = id => ((($(id) || {}).value) || "").trim();
-  if (g("teTitle")) tp.title = cleanInput(g("teTitle"), 80);
-  if (g("teAlias")) tp.alias = cleanInput(g("teAlias"), 80);
-  if (g("teDesc")) tp.desc = cleanMultiline(g("teDesc"), 500);
-  if (g("tePhone")) tp.phone = waPhone(g("tePhone"));
-  if (g("teVenue")) tp.currentVenueStatus = cleanInput(g("teVenue"), 100);
-  if ($("teNormal")) tp.normalRate = Number($("teNormal").value) || tp.normalRate;
-  if ($("teDiscount")) tp.appDiscountRate = Number($("teDiscount").value) || tp.appDiscountRate;
-  if (g("teChannel") && safeUrl(g("teChannel"))) tp.youtubeChannelUrl = safeUrl(g("teChannel"));
-  if (g("teYtTitle") && safeUrl(g("teYtUrl"))) tp.youtubeVideos.unshift({ id: "yt_" + Date.now(), title: cleanInput(g("teYtTitle"), 100), url: safeUrl(g("teYtUrl")) });
-  persist(); Sound.chime(); toast("Ambassador profile updated"); openTutorProfile();
+  if (!isTutorOrAdmin()) return;
+  const tp = state.tutorProfile || {};
+  const val = id => ((($(id) || {}).value) || "").trim();
+  const rawVal = id => ((($(id) || {}).value) || "");
+  tp.title = cleanInput(val("teTitle"), 80) || "Campus Tutorials";
+  tp.alias = cleanInput(val("teAlias"), 80) || tp.title;
+  tp.specialty = cleanInput(val("teSpecialty"), 160);
+  tp.desc = cleanMultiline(rawVal("teDesc"), 600);
+  tp.currentVenueStatus = cleanInput(val("teVenue"), 140);
+  tp.phone = val("tePhone") ? waPhone(val("tePhone")) : "";
+  tp.courses = rawVal("teCourses").split("\n").map(line => cleanInput(line, 80)).filter(line => line.length >= 2);
+  tp.youtubeChannelUrl = safeUrl(val("teChannel")) || "";
+  const yts = [];
+  rawVal("teYoutube").split("\n").forEach(line => {
+    const raw = line.trim(); if (!raw) return;
+    const sep = raw.lastIndexOf("|");
+    const title = cleanInput(sep >= 0 ? raw.slice(0, sep) : raw, 100);
+    const url = safeUrl(sep >= 0 ? raw.slice(sep + 1).trim() : raw);
+    if (title && url && /^https?:\/\//i.test(url)) yts.push({ id: "yt_" + Date.now() + "_" + yts.length, title, url });
+  });
+  tp.youtubeVideos = yts;
+  const pkgs = [];
+  rawVal("tePackages").split("\n").forEach(line => {
+    const raw = line.trim(); if (!raw) return;
+    const sep = raw.lastIndexOf("|");
+    if (sep < 1) return;
+    const name = cleanInput(raw.slice(0, sep), 100);
+    const price = Number(raw.slice(sep + 1).replace(/[^0-9.]/g, ""));
+    if (name && price > 0) pkgs.push({ name, price });
+  });
+  tp.packages = pkgs;
+  tp.publishLive = !!($("tePublish") && $("tePublish").checked);
+  tp.profileVersion = 2;
+  state.tutorProfile = tp;
+  persist(); Sound.chime();
+  toast(tp.publishLive ? "Tutor setup saved and published live" : "Tutor setup saved · shown as Upcoming / Coming Soon");
+  closeModal(); renderStage();
 }
 
 let cbtTimer = null;
@@ -336,10 +366,10 @@ export function renderCbt() {
     ${state.cbtSubmitted ? `<div style="background:linear-gradient(135deg,rgba(52,211,153,.18),rgba(245,158,11,.18));border:2px solid var(--em);border-radius:12px;padding:12px;text-align:center;margin-bottom:12px">
       <div style="font-size:11px;font-weight:800;color:var(--em);text-transform:uppercase">CBT Practice Result</div>
       <div style="font-size:26px;font-weight:800;margin:2px 0">${correct} / ${total} (${pct}%)</div>
-      <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px">${pct >= 70 ? "<i class=&quot;ph-fill ph-fire&quot;></i> Distinction level · you are ready for a 5.0 GPA!" : "📚 Review the explanations below or book a tutorial session."}</div>
+      <div style="font-size:12px;color:var(--text-sub);margin-bottom:8px">${pct >= 70 ? "<i class=\'ph-fill ph-fire\'></i> Distinction level · you are ready for a 5.0 GPA!" : "📚 Review the explanations below or book a tutorial session."}</div>
       <div style="display:flex;gap:6px;justify-content:center;flex-wrap:wrap">
         <button class="btn-amber" data-act="start-cbt" data-q="${q.id}"><i class="ph-bold ph-arrows-clockwise"></i> Retake CBT</button>
-        <button class="btn-emerald-outline" data-act="book-tutor" data-pkg="2"><i class="ph-bold ph-whatsapp-logo"></i> Discuss with Tutor</button></div></div>` : ""}
+        <button class="btn-emerald-outline" data-act="book-tutor" data-pkg="-1"><i class="ph-bold ph-whatsapp-logo"></i> Discuss with Tutor</button></div></div>` : ""}
     ${qs.map((qq, qi) => {
       const picked = state.cbtAnswers[qi];
       return `<div style="background:var(--bg-solid);border:var(--card-border);border-radius:10px;padding:11px;margin-bottom:10px">
@@ -396,7 +426,7 @@ export function saveCbt() {
     const qt = cleanInput(g("cbtQ" + n), 300); if (!hasRealText(qt, 3)) return;
     qs.push({ q: qt, options: [cleanInput(g("cbtQ" + n + "A"), 140) || "Option A", cleanInput(g("cbtQ" + n + "B"), 140) || "Option B", cleanInput(g("cbtQ" + n + "C"), 140) || "Option C", cleanInput(g("cbtQ" + n + "D"), 140) || "Option D"], answerIdx: Number((($("cbtQ" + n + "Ans") || {}).value) || 0), explanation: cleanInput(g("cbtQ" + n + "Exp"), 300) || "Solved in class tutorial." });
   });
-  state.cbtQuizzes.unshift({ id: "cbt_" + Date.now(), courseCode: code.toUpperCase(), title: titleClean, author: (state.currentUser && state.currentUser.name) || "Our Brand Ambassador for Academics", durationMins: Number(g("ncMins")) || 5, questions: qs });
+  state.cbtQuizzes.unshift({ id: "cbt_" + Date.now(), courseCode: code.toUpperCase(), title: titleClean, author: (state.currentUser && state.currentUser.name) || "De-Ade Academics", durationMins: Number(g("ncMins")) || 5, questions: qs });
   persist(); closeModal(); Sound.chime();
   toast(code.toUpperCase() + " CBT published for students!"); renderStage();
 }
@@ -448,7 +478,7 @@ export function openEditPdfModal(pq, mode) {
     </div>
     <div class="form-group"><label>Donor Credit Name</label><input id="epDonor" class="form-control" maxlength="80" value="${esc(pq.donor || "")}"></div>
     <div class="form-group"><label>Key Summary / Snippet</label><textarea id="epSnippet" class="form-control" rows="3" maxlength="1200">${esc(pq.snippet || "")}</textarea></div>
-    ${adminMode ? `<label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid var(--danger);border-radius:9px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="epHidden" ${pq.hiddenByAdmin ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--danger)"><span style="font-size:12px;font-weight:700"><i class=&quot;ph-fill ph-eye-slash&quot;></i> Shadow-Hide from students</span></label>` : ""}
+    ${adminMode ? `<label style="display:flex;align-items:center;gap:8px;padding:9px 10px;border:1.5px solid var(--danger);border-radius:9px;margin-bottom:8px;cursor:pointer"><input type="checkbox" id="epHidden" ${pq.hiddenByAdmin ? "checked" : ""} style="width:18px;height:18px;accent-color:var(--danger)"><span style="font-size:12px;font-weight:700"><i class=\'ph-fill ph-eye-slash\'></i> Shadow-Hide from students</span></label>` : ""}
     <button class="btn-amber wide-btn" data-act="save-pdf-edit" data-pq="${pq.id}" data-mode="${mode}"><i class="ph-bold ph-check-circle"></i><span>Save Changes</span></button>`, false);
 }
 
@@ -518,7 +548,7 @@ export function openPQ(code) {
     <div style="display:flex;gap:8px;flex-wrap:wrap">
       ${pq.fileUrl ? `<a class="btn-amber" style="flex:1;height:37px;text-decoration:none" href="${esc(safeUrl(pq.fileUrl))}" download target="_blank" rel="noopener"><i class="ph-bold ph-download-simple"></i><span>Download Attached PDF</span></a>` : ""}
       <button class="btn-emerald-outline" style="flex:1;height:37px" data-act="toggle-offline" data-code="${esc(pq.code)}"><i class="ph-bold ph-wifi-slash"></i><span>${state.offlineVault[pq.code] ? "Remove Offline" : "Save Offline"}</span></button>
-      <button class="btn-emerald-outline" style="flex:1;height:37px" data-act="book-tutor" data-pkg="2"><i class="ph-bold ph-whatsapp-logo"></i><span>Ask Ambassador to Solve This</span></button></div>`, false);
+      <button class="btn-emerald-outline" style="flex:1;height:37px" data-act="book-tutor" data-pkg="-1"><i class="ph-bold ph-whatsapp-logo"></i><span>Ask Campus Tutor</span></button></div>`, false);
 }
 
 export function toggleOffline(code) {

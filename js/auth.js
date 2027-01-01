@@ -1,5 +1,5 @@
 import { DEFAULT_AVATAR, DEFAULT_ORDER_WA, EMAILJS_DEFAULTS, IS_SECURE_CTX, SUPABASE_CONFIG, SUPPORT_EMAIL, TERMS_VERSION } from "./config.js";
-import { $, Sound, addNotification, cleanInput, esc, hasRealText, requireSafeText, sSet, toast, waPhone } from "./utils.js";
+import { $, Sound, addNotification, cleanInput, cleanMultiline, esc, hasRealText, openUrl, requireSafeText, sSet, toast, waPhone } from "./utils.js";
 import { persist, restoreAccountStateFromUser, state, syncAccountStateToUser } from "./state.js";
 import { deleteSupabaseStorageObjects, pullCloud, pushCloud } from "./cloud.js";
 import { closeModal, modalHead, openDrawer, openModal, renderStage, updateChrome } from "./ui.js";
@@ -38,7 +38,7 @@ export function signSessionRole(uid, email, role, pwHash) {
 export function verifySessionIntegrity(u) {
   if (!u || typeof u !== "object") return null;
   const r = u.role || "student";
-  if (r === "admin" || r === "sug" || r === "tutor" || r === "staff") {
+  if (r === "admin" || r === "sug" || r === "academics" || r === "tutor" || r === "staff") {
     const expected = signSessionRole(u.id, u.email, r, u.pw);
     if (!u.roleSig || u.roleSig !== expected) {
       u.role = "student";
@@ -49,11 +49,10 @@ export function verifySessionIntegrity(u) {
 }
 
 const PRIVILEGED_DIGEST_TABLE = [
-  { id: "usr_web_admin", idDigests: ["5w_3o3d3h1u3u353l3o40", "9l_323c3s3v47253c3k273u353d213n493h", "6y_253c3k273u353d213n493h", "3u_3c3k1t3g3q3y"], pwDigests: ["dp_7h_293d203n3x361j2u2j4h1w2t", "dp_6y_293d203n3x3637252h2l1p"], name: "Web Admin", email: "admin@de-ade.app", dept: "Platform Moderation", level: "Admin", role: "admin" },
-  { id: "usr_henry", idDigests: ["9l_393d3t444i253c3k273u353d213n493h", "3u_393d3t444i", "6y_253c3k273u353d213n493h"], pwDigests: ["dp_6y_2d3d3t404i1d2u273z2p2v", "dp_7h_293d203n3x361j2u2j4h1w2t"], name: "Olayemi Henry", email: "henry@de-ade.app", dept: "Physics / Computer Science", level: "300L", role: "admin" },
-  { id: "usr_jerry", idDigests: ["9l_3b3d3x444i253c3k273u353d213n493h", "3u_3b3d3x444i", "6y_253c3k273u353d213n493h"], pwDigests: ["dp_6y_2f3d3x444i1d2y2a422j2s", "dp_7h_293d203n3x361j2u2j4h1w2t"], name: "Jerry Adelabu", email: "jerry@de-ade.app", dept: "Business Administration", level: "400L", role: "admin" },
-  { id: "usr_sug", idDigests: ["2q_3k3t3m", "8j_3k3t3m2q3x361t3g3q3y1n393v42"], pwDigests: ["dp_5w_2o3t3m1x2z1v3m273e"], name: "SUG Executive", email: "sug@de-ade.app", dept: "Student Union Government", level: "SUG Executive", role: "sug" },
-  { id: "usr_tutor", idDigests: ["6y_3k3s3k483y3e393z3v3w3k", "cr_3k3s3k483y3e393z3v3w3k2c3j3r2e323c3k283u3h3o"], pwDigests: ["dp_6y_2p3t3z414b1c2p26482q2h"], name: "Stevematics", email: "stevematics@de-ade.app", dept: "Mathematics & Statistics", level: "Academic Ambassador", role: "tutor" }
+  { id: "usr_henry", idDigests: ["9l_393d3t444i253c3k273u353d213n493h"], pwDigests: ["dp_9l_3r3a1s312p1d2q2n1x2l1s2o2a2y3w2f"], name: "Olayemi Henry", email: "henry@de-ade.app", dept: "Physics / Computer Science", level: "Super Admin", role: "admin" },
+  { id: "usr_jerry", idDigests: ["9l_3b3d3x444i253c3k273u353d213n493h"], pwDigests: ["dp_9l_322k3k3x3n1e3v3i3c442v1m3z442q2c"], name: "Jerry Adelabu", email: "jerry@de-ade.app", dept: "Business Administration", level: "Super Admin / Chief Media Officer", role: "admin" },
+  { id: "usr_academics", idDigests: ["bp_323b3g3q3y3e3h3i452x353d203n3x361u3g4249"], pwDigests: ["dp_9l_291j1q363m2g1l4420241d3y362i3h2g"], name: "Director of Academics", email: "academics@de-ade.app", dept: "Office of the Director of Academics", level: "Director of Academics", role: "academics" },
+  { id: "usr_tutor", idDigests: ["9l_3l3t3z414b253c3k273u353d213n493h"], pwDigests: ["dp_9l_2r1h2k324a2b3g3t403l1d3u362j3u1t"], name: "Campus Tutor", email: "tutor@de-ade.app", dept: "Campus Tutorials", level: "Private Tutor", role: "tutor" }
 ];
 
 function matchPrivilegedLogin(rawId, rawPw) {
@@ -62,7 +61,7 @@ function matchPrivilegedLogin(rawId, rawPw) {
   for (let i = 0; i < PRIVILEGED_DIGEST_TABLE.length; i++) {
     const row = PRIVILEGED_DIGEST_TABLE[i];
     if (row.idDigests.indexOf(idSig) >= 0 && row.pwDigests.indexOf(pwSig) >= 0) {
-      const existing = state.users.find(u => u && (u.id === row.id || (u.email || "").toLowerCase() === row.email));
+      const existing = state.users.find(u => u && (u.id === row.id || (u.email || "").toLowerCase() === row.email.toLowerCase()));
       if (existing) {
         existing.role = row.role;
         existing.pw = pwSig;
@@ -78,6 +77,7 @@ function matchPrivilegedLogin(rawId, rawPw) {
         level: row.level,
         phone: DEFAULT_ORDER_WA,
         role: row.role,
+        staffApproved: true,
         roleSig: signSessionRole(row.id, row.email, row.role, pwSig),
         joinedAt: new Date().toISOString()
       };
@@ -92,13 +92,14 @@ export function isAdmin() {
   const u = state.currentUser;
   const expectedSig = signSessionRole(u.id, u.email, "admin", u.pw);
   if (!u.roleSig || u.roleSig !== expectedSig) return false;
-  const privMatch = PRIVILEGED_DIGEST_TABLE.some(r => r.role === "admin" && (r.id === u.id || r.pwDigests.indexOf(u.pw) >= 0));
+  const privMatch = PRIVILEGED_DIGEST_TABLE.some(r => r.role === "admin" && r.id === u.id && r.pwDigests.indexOf(u.pw) >= 0);
   return !!(privMatch || u.adminPromotedSig === polyDigest(u.id + "::admin-grant", "de-ade-master-v26"));
 }
 
 export function isSug() {
-  if (!state.currentUser || state.currentUser.role !== "sug") return false;
-  return state.currentUser.roleSig === signSessionRole(state.currentUser.id, state.currentUser.email, "sug", state.currentUser.pw);
+  const u = state.currentUser;
+  if (!u || (u.role !== "sug" && u.role !== "academics")) return false;
+  return u.roleSig === signSessionRole(u.id, u.email, u.role, u.pw);
 }
 
 export function canPostPulse() { return isAdmin() || isSug(); }
@@ -224,7 +225,7 @@ export function requireAuth(cb, reason, portalGroup) {
     return true;
   }
   state.pendingAuthAction = typeof cb === "function" ? cb : null;
-  state.pendingAuthMessage = "<i class=&quot;ph-bold ph-lock&quot;></i> Sign in or create your free De-Ade account to " + (reason || "continue") + ".";
+  state.pendingAuthMessage = "Sign in or create your free De-Ade account to " + (reason || "continue") + ".";
   if (portalGroup) {
     state.authPortalGroup = portalGroup;
     state.nonStudentOpen = portalGroup !== "student";
@@ -259,7 +260,7 @@ function finishLogin(u) {
     state.roleMode = "student";
     state.forceCreateNewStore = false;
     state.activeTab = "admin";
-  } else if (u.role === "sug") {
+  } else if (u.role === "sug" || u.role === "academics") {
     state.roleMode = "student";
     state.forceCreateNewStore = false;
     state.activeTab = "events";
@@ -267,7 +268,7 @@ function finishLogin(u) {
     state.activeTab = state.prevTab && state.prevTab !== "auth" ? state.prevTab : "market";
   }
   persist(); pushCloud(); updateChrome(); closeModal(); Sound.chime();
-  const roleMsg = u.role === "admin" ? " <i class=&quot;ph-fill ph-crown&quot;></i> Admin Console unlocked" : (u.role === "sug" ? " <i class=&quot;ph-duotone ph-confetti&quot;></i> SUG Pulse Publisher active" : (u.role === "tutor" ? " <i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Study Hub Tutor Mode active" : (u.role === "staff" ? " <i class=&quot;ph-duotone ph-bank&quot;></i> Staff Portal active" : "")));
+  const roleMsg = u.role === "admin" ? " Admin Console unlocked" : (u.role === "academics" ? " Director of Academics Pulse Publisher active" : (u.role === "sug" ? " Pulse Publisher active" : (u.role === "tutor" ? " Study Hub Tutor Mode active" : (u.role === "staff" ? " Staff Portal active" : (u.role === "staff_pending" ? " Staff account pending admin approval" : "")))));
   toast("Welcome, " + u.name.split(" ")[0] + "!" + roleMsg);
   const pendWillFollow = typeof pend === "function";
   if (followId && !isTutorOnly() && !pendWillFollow) { state.followedVendors[followId] = true; persist(); openStoreProfile(followId); }
@@ -283,11 +284,11 @@ function matchUserRecord(rawId, rawPw) {
   const pwHash = hashPw(rawPw);
   return state.users.find(x => {
     if (!x) return false;
-    const nm = (x.name || "").toLowerCase();
     const em = (x.email || "").toLowerCase();
     const ph = String(x.phone || "").replace(/[^0-9]/g, "");
-    const ok = em === cleanId || nm === cleanId || (digits.length >= 7 && ph.slice(-8) === digits.slice(-8));
-    return ok && x.pw === pwHash;
+    const emailMatch = em && em === cleanId;
+    const phoneMatch = digits.length >= 7 && ph && ph.slice(-8) === digits.slice(-8);
+    return (emailMatch || phoneMatch) && x.pw === pwHash;
   });
 }
 
@@ -301,7 +302,7 @@ export async function doSignIn() {
   const idEl = $("loginIdInput"), pwEl = $("loginPassInput");
   const rawId = cleanInput((idEl && idEl.value) || "", 120);
   const rawPw = ((pwEl && pwEl.value) || "").trim();
-  if (!rawId || !rawPw || !hasRealText(rawId, 2)) { Sound.err(); toast("Enter your Email / Name and Password"); return; }
+  if (!rawId || !rawPw || !hasRealText(rawId, 2)) { Sound.err(); toast("Enter your Email or WhatsApp Phone Number and Password"); return; }
   let u = matchUserRecord(rawId, rawPw);
   if (!u && IS_SECURE_CTX && SUPABASE_CONFIG.publishableKey) {
     toast("Checking cloud account directory…", 1200);
@@ -332,19 +333,32 @@ export async function doSignUp() {
     toast("Tutor accounts are by invitation only. Please sign in under Staff.");
     return;
   }
-  const name = requireSafeText(g("suName"), "Full Name", 2, 80);
-  if (!name) return;
+  const rawName = g("suName");
+  let name = "";
+  if (rawName) {
+    name = requireSafeText(rawName, "Display Name", 2, 80);
+    if (!name) return;
+  }
   const email = cleanInput(g("suEmail"), 100).toLowerCase();
-  if (!/^[^\s@<>{}\[\]\\^~`|]+@[^\s@<>{}\[\]\\^~`|]+\.[^\s@<>{}\[\]\\^~`|]+$/.test(email)) { Sound.err(); toast("Enter a valid Email address"); return; }
-  const deptLabel = portal === "vendor" ? "Business Category / Niche" : (portal === "staff" ? "Faculty / Office" : "Department");
-  const dept = requireSafeText(g("suDept") || "UniAbuja", deptLabel, 2, 80);
-  if (!dept) return;
-  const level = ($("suLevel") && $("suLevel").value) ? $("suLevel").value : (portal === "vendor" ? "Campus Vendor" : (portal === "staff" ? "Staff / Lecturer" : "Student"));
-  const rawPhone = g("suPhone") || DEFAULT_ORDER_WA;
-  const phoneDigits = rawPhone.replace(/[^0-9]/g, "");
-  if (phoneDigits.length < 7) { Sound.err(); toast("Enter a valid WhatsApp phone number"); return; }
+  if (email && !/^[^\s@<>{}\[\]\\^~`|]+@[^\s@<>{}\[\]\\^~`|]+\.[^\s@<>{}\[\]\\^~`|]+$/.test(email)) {
+    Sound.err(); toast("Enter a valid Email address"); return;
+  }
+  const rawPhone = g("suPhone");
+  let phone = "";
+  if (rawPhone) {
+    const phoneDigits = rawPhone.replace(/[^0-9]/g, "");
+    if (phoneDigits.length < 7) { Sound.err(); toast("Enter a valid WhatsApp phone number"); return; }
+    phone = waPhone(rawPhone);
+  }
+  if (!email && !phone) {
+    Sound.err(); toast("Enter your Email or WhatsApp Phone Number to create your account"); return;
+  }
+  if (!name) {
+    if (email) name = email.split("@")[0].replace(/[._-]+/g, " ").replace(/\b\w/g, ch => ch.toUpperCase()).slice(0, 60);
+    else name = "UniAbuja Student";
+  }
   const pw = g("suPass"), pw2 = g("suPass2");
-  if (!pw || pw.length < 4) { Sound.err(); toast("Password must be at least 4 characters"); return; }
+  if (!pw || pw.length < 8) { Sound.err(); toast("Password must be at least 8 characters"); return; }
   if (pw2 && pw !== pw2) { Sound.err(); toast("Passwords do not match"); return; }
   const agreedTerms = !!($("suTermsCheck") && $("suTermsCheck").checked);
   if (!agreedTerms) {
@@ -352,16 +366,16 @@ export async function doSignUp() {
     toast("Please agree to the Terms & Conditions and Privacy Policy to continue");
     return;
   }
-
   if (IS_SECURE_CTX && SUPABASE_CONFIG.publishableKey) await pullCloud(true);
-  const existingEmail = state.users.find(u => u && u.email && u.email.toLowerCase() === email);
-  if (existingEmail) {
-    if (existingEmail.pw === hashPw(pw)) { finishLogin(existingEmail); return; }
-    Sound.err(); toast("That email is already registered · please Sign In instead"); openAuthModal("signin"); return;
+  if (email) {
+    const existingEmail = state.users.find(u => u && u.email && u.email.toLowerCase() === email);
+    if (existingEmail) {
+      if (existingEmail.pw === hashPw(pw)) { finishLogin(existingEmail); return; }
+      Sound.err(); toast("That email is already registered · please Sign In instead"); openAuthModal("signin"); return;
+    }
   }
-  const normPhone = waPhone(rawPhone);
-  if (normPhone !== DEFAULT_ORDER_WA) {
-    const existingPhone = state.users.find(u => u && u.phone && waPhone(u.phone) === normPhone);
+  if (phone && phone !== DEFAULT_ORDER_WA) {
+    const existingPhone = state.users.find(u => u && u.phone && waPhone(u.phone) === phone);
     if (existingPhone) {
       Sound.err();
       toast("That WhatsApp number is already linked to an account · please Sign In");
@@ -371,13 +385,16 @@ export async function doSignUp() {
   }
   let role = "student";
   if (portal === "vendor") role = "vendor";
-  else if (portal === "staff") role = "staff";
-  const privMatch = matchPrivilegedLogin(email, pw);
+  else if (portal === "staff") role = "staff_pending";
+  const privMatch = matchPrivilegedLogin(email || phone, pw);
   if (privMatch) role = privMatch.role;
   const uid = "usr_" + Date.now();
   const pwHashed = hashPw(pw);
+  const dept = portal === "staff" ? "Staff Applicant" : (portal === "vendor" ? "Campus Vendor" : "UniAbuja");
+  const level = portal === "staff" ? "Pending Staff Approval" : (portal === "vendor" ? "Campus Vendor" : "Student");
   const u = {
-    id: uid, name, email, pw: pwHashed, dept, level, phone: normPhone, role,
+    id: uid, name, email, pw: pwHashed, dept, level, phone, role,
+    staffApproved: role !== "staff_pending",
     roleSig: signSessionRole(uid, email, role, pwHashed),
     termsVersion: TERMS_VERSION,
     termsAcceptedAt: new Date().toISOString(),
@@ -385,9 +402,9 @@ export async function doSignUp() {
   };
   state.users.push(u);
   try {
-    addNotification("Welcome to De-Ade! <i class=&quot;ph-duotone ph-confetti&quot;></i>", "Hi " + name.split(" ")[0] + "! Your account is ready · browse the Market, follow stores for drop alerts, watch product videos & study offline in the Study Hub.", null, u.id);
+    addNotification("Welcome to De-Ade!", "Hi " + name.split(" ")[0] + "! Your account is ready. Browse the Market, follow stores for alerts, and study offline in the Study Hub.", null, u.id);
     const wTpl = ((state.payConfig || {}).welcomeTemplateId || "").trim();
-    if (wTpl) sendWelcomeEmail(email, name);
+    if (wTpl && email) sendWelcomeEmail(email, name);
   } catch (e) {}
   finishLogin(u);
 }
@@ -399,7 +416,7 @@ export function doLogout() {
   state.myVendorId = null; state.ownedStoreIds = []; state.ownedEventIds = [];
   state.roleMode = "student"; state.forceCreateNewStore = false; state.activeTab = "market";
   sSet("de_ade_session_v26", "null"); sSet("de_ade_my_vendor_id", "");
-  updateChrome(); closeModal(); Sound.tone(320, .08);
+  openDrawer(false); updateChrome(); closeModal(); Sound.tone(320, .08);
   toast("Signed out · all your stores and posts are safely linked to your account"); renderStage();
 }
 
@@ -409,8 +426,8 @@ export function openChangePasswordModal() {
   openModal(`${modalHead("Change Account Password", "ph-key")}
     <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px">Update the password for <strong>${esc(state.currentUser.name)}</strong> (${esc(state.currentUser.email || "Account")}).</p>
     <div class="form-group"><label>Current Password</label><input id="cpOldPass" type="password" class="form-control" placeholder="Enter current password"></div>
-    <div class="form-group"><label>New Password (min 5 characters)</label><input id="cpNewPass" type="password" class="form-control" placeholder="Enter new password"></div>
-    <div class="form-group"><label>Confirm New Password</label><input id="cpNewPass2" type="password" class="form-control" placeholder="Repeat new password"></div>
+    <div class="form-group"><label>New Password (min 8 characters)</label><input id="cpNewPass" type="password" minlength="8" class="form-control" placeholder="Enter at least 8 characters"></div>
+    <div class="form-group"><label>Confirm New Password</label><input id="cpNewPass2" type="password" minlength="8" class="form-control" placeholder="Repeat new password"></div>
     <button type="button" class="btn-amber wide-btn" data-act="save-changed-pw"><i class="ph-bold ph-check-circle"></i><span>Update Password Now</span></button>`, false);
 }
 
@@ -423,7 +440,7 @@ export function saveChangedPassword() {
   if (hashPw(oldPw) !== state.currentUser.pw && !matchPrivilegedLogin(state.currentUser.email || state.currentUser.name, oldPw)) {
     Sound.err(); toast("Current password is incorrect"); return;
   }
-  if (newPw.length < 5) { Sound.err(); toast("New password must be at least 5 characters"); return; }
+  if (newPw.length < 8) { Sound.err(); toast("New password must be at least 8 characters"); return; }
   if (newPw !== newPw2) { Sound.err(); toast("New passwords do not match"); return; }
   const newHash = hashPw(newPw);
   state.currentUser.pw = newHash;
@@ -547,8 +564,8 @@ export function verifyForgotPasswordCode() {
   if (polyDigest(codeInput, state.forgotPwEmail + "::fp-v26") !== state.forgotPwCodeHash) {
     Sound.err(); toast("Invalid verification code · please check your email and try again"); return;
   }
-  if (!np1 || np1.length < 5) {
-    Sound.err(); toast("New password must be at least 5 characters"); return;
+  if (!np1 || np1.length < 8) {
+    Sound.err(); toast("New password must be at least 8 characters"); return;
   }
   if (np1 !== np2) {
     Sound.err(); toast("Passwords do not match"); return;
@@ -639,7 +656,7 @@ export function openAuthModal(tab, pendingVendorId) {
 export function renderAuthPage() {
   if (state.currentUser) {
     const u = state.currentUser, ms = myStore();
-    const badgeLabel = u.role === "admin" ? "<i class=&quot;ph-fill ph-crown&quot;></i> Super Admin" : (u.role === "sug" ? "<i class=&quot;ph-duotone ph-confetti&quot;></i> SUG Executive" : (u.role === "tutor" ? "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Academic Ambassador" : (u.role === "staff" ? "<i class=&quot;ph-duotone ph-bank&quot;></i> Staff / Lecturer" : (u.role === "vendor" ? "<i class=&quot;ph-duotone ph-storefront&quot;></i> Campus Vendor" : "✓ Verified Student"))));
+    const badgeLabel = u.role === "admin" ? "<i class=\'ph-fill ph-crown\'></i> Super Admin" : (u.role === "academics" ? "<i class=\'ph-duotone ph-confetti\'></i> Director of Academics" : (u.role === "sug" ? "<i class=\'ph-duotone ph-confetti\'></i> Pulse Publisher" : (u.role === "tutor" ? "<i class=\'ph-duotone ph-graduation-cap\'></i> Campus Tutor" : (u.role === "staff" ? "<i class=\'ph-duotone ph-bank\'></i> Staff / Lecturer" : (u.role === "staff_pending" ? "<i class=\'ph-duotone ph-bank\'></i> Staff (Pending Approval)" : (u.role === "vendor" ? "<i class=\'ph-duotone ph-storefront\'></i> Campus Vendor" : "Student"))))));
     return `<div class="auth-page-wrap reveal">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
         <h2 style="font-size:18px;font-weight:800;display:flex;align-items:center;gap:7px"><i class="ph-duotone ph-user-circle" style="color:var(--amber)"></i><span>My De-Ade Account</span></h2>
@@ -653,19 +670,21 @@ export function renderAuthPage() {
             <span style="font-size:9.5px;color:var(--text-muted)">Old picture is deleted from storage to save space 🌱</span>
           </div>
         </div>
-        <span class="role-badge ${u.role}">${badgeLabel}</span>${u.verified ? '<span class="role-badge" style="background:rgba(52,211,153,.16);color:var(--em);border:1px solid var(--em);margin-left:4px"><i class=&quot;ph-fill ph-seal-check&quot;></i> VERIFIED</span>' : ""}
+        <span class="role-badge ${u.role}">${badgeLabel}</span>${u.verified ? '<span class="role-badge" style="background:rgba(52,211,153,.16);color:var(--em);border:1px solid var(--em);margin-left:4px"><i class=\'ph-fill ph-seal-check\'></i> VERIFIED</span>' : ""}
         <div style="font-size:19px;font-weight:800;color:var(--em);margin-top:6px">${esc(u.name)}</div>
         <div style="font-size:12.5px;margin-top:3px">${esc(u.dept || "UniAbuja")} · ${esc(u.level || "Member")}</div>
         <div style="font-size:11.5px;color:var(--text-sub);margin-top:3px"> Email: <b>${esc(u.email || "not set")}</b></div>
         <div style="font-size:11.5px;color:var(--amber);margin-top:2px"> WhatsApp: <b>${esc(u.phone || "not set")}</b></div>
+        ${u.role === "staff_pending" ? '<div style="margin-top:8px;padding:8px 10px;border-radius:9px;background:rgba(245,158,11,.14);border:1px solid var(--amber);font-size:11px;color:var(--text-sub)">Your Staff / Lecturer account is waiting for manual approval by an Admin.</div>' : ""}
       </div>
-      <button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="edit-profile"><i class="ph-bold ph-pencil-simple"></i><span>Edit My Profile (Name · Dept · Level · WhatsApp)</span></button>
+      <button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="edit-profile"><i class="ph-bold ph-pencil-simple"></i><span>Edit My Profile (Name · WhatsApp · Optional Details)</span></button>
+      <button class="btn-amber wide-btn" style="margin-bottom:8px" data-act="apply-verification"><i class="ph-bold ph-seal-check"></i><span>Apply for Verification / Verify My Business</span></button>
       ${isAdmin() ? `<button class="btn-amber wide-btn" style="margin-bottom:8px" data-act="tab" data-tab="admin"><i class="ph-bold ph-shield-check"></i><span>Open Admin Moderation Page</span></button>` : ""}
       ${canPostPulse() ? `<button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="create-event"><i class="ph-bold ph-confetti"></i><span>Publish Official Event to Pulse</span></button>` : ""}
-      ${isTutorOrAdmin() ? `<button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="tutor-edit"><i class="ph-bold ph-graduation-cap"></i><span>Manage Ambassador Profile</span></button>` : ""}
+      ${isTutorOrAdmin() ? `<button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="tutor-edit"><i class="ph-bold ph-graduation-cap"></i><span>Open Private Tutor Setup Studio</span></button>` : ""}
       ${!isTutorOnly() ? `<button class="btn-emerald-outline wide-btn" style="margin-bottom:8px" data-act="manage-store"><i class="ph-bold ph-storefront"></i><span>${ms ? "Open My Vendor Studio (" + esc(ms.name) + ")" : "Create / Manage My Campus Store"}</span></button>` : ""}
       ${(() => { const mine = myAdsList(); if (!mine.length) return ""; return `<div style="padding:12px;border-radius:11px;background:var(--bg-surface);border:1px solid var(--line-border);margin-bottom:12px">
-        <strong style="font-size:12.5px;color:var(--amber);display:block;margin-bottom:6px"><i class=&quot;ph-duotone ph-megaphone&quot;></i> My Active Homepage Ads (${mine.length})</strong>
+        <strong style="font-size:12.5px;color:var(--amber);display:block;margin-bottom:6px"><i class=\'ph-duotone ph-megaphone\'></i> My Active Homepage Ads (${mine.length})</strong>
         ${mine.map(x => `<div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <img src="${esc(x.ad.img)}" alt="" loading="lazy" style="width:44px;height:44px;object-fit:cover;border-radius:9px;border:1px solid var(--line-border);background:#0F2A1A" onerror="this.style.visibility='hidden'">
           <div style="flex:1;min-width:0">
@@ -699,8 +718,8 @@ export function renderAuthPage() {
           <span style="background:#06190F;color:var(--amber);border:1px solid var(--amber);padding:4px 9px;border-radius:7px;font-family:monospace;font-weight:800;font-size:12.5px">⏱️ <span id="fpTimerBadge">${mm}:${ss}</span></span>
         </div>
         <div class="form-group"><label>🔢 6-Digit Verification Code</label><input id="fpCodeInput" maxlength="6" class="form-control" placeholder="Enter 6-digit OTP from email"></div>
-        <div class="form-group"><label><i class=&quot;ph-duotone ph-key&quot;></i> New Password (min 5 characters)</label><input id="fpNewPass" type="password" class="form-control" placeholder="Create new password"></div>
-        <div class="form-group"><label>Confirm New Password</label><input id="fpNewPass2" type="password" class="form-control" placeholder="Repeat new password"></div>
+        <div class="form-group"><label><i class=\'ph-duotone ph-key\'></i> New Password (min 8 characters)</label><input id="fpNewPass" type="password" minlength="8" class="form-control" placeholder="Create at least 8 characters"></div>
+        <div class="form-group"><label>Confirm New Password</label><input id="fpNewPass2" type="password" minlength="8" class="form-control" placeholder="Repeat new password"></div>
         <button type="button" class="btn-amber wide-btn" style="margin-bottom:8px" data-act="verify-forgot-code"><i class="ph-bold ph-check-circle"></i><span>Verify Code &amp; Reset Password</span></button>
         <button type="button" id="fpResendBtn" class="btn-emerald-outline wide-btn" style="opacity:${rem > 0 ? ".5" : "1"}" ${rem > 0 ? "disabled" : ""} data-act="send-forgot-code"><i class="ph-bold ph-arrows-clockwise"></i><span>Resend Code (Wait 2 Mins)</span></button>
       `}
@@ -710,9 +729,9 @@ export function renderAuthPage() {
   const portal = state.authPortalGroup || "student";
   const isSignIn = state.authModalMode === "signin";
   const portalMeta = {
-    student: { title: "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Student Portal", sub: "Default campus account for UniAbuja students", deptLbl: "Academic Department", idPlaceholder: "Student Email, Full Name or Phone" },
-    vendor: { title: "<i class=&quot;ph-duotone ph-storefront&quot;></i> Campus Vendor Portal", sub: "For student entrepreneurs & Adelabu market stalls", deptLbl: "Business Category / Niche", idPlaceholder: "Vendor Email, Store Owner Name or Phone" },
-    staff: { title: "<i class=&quot;ph-duotone ph-bank&quot;></i> Staff, Lecturers & SUG Portal", sub: "For university lecturers, SUG executives & academic staff", deptLbl: "Faculty / Office / SUG Unit", idPlaceholder: "Staff / SUG Email or Username" }
+    student: { title: "<i class=\'ph-duotone ph-graduation-cap\'></i> Student Portal", sub: "For UniAbuja students", idPlaceholder: "Email or WhatsApp Phone Number" },
+    vendor: { title: "<i class=\'ph-duotone ph-storefront\'></i> Campus Vendor Portal", sub: "For student entrepreneurs and Adelabu market stalls", idPlaceholder: "Email or WhatsApp Phone Number" },
+    staff: { title: "<i class=\'ph-duotone ph-bank\'></i> Staff & Lecturers Portal", sub: "For lecturers and approved staff (manual admin approval required)", idPlaceholder: "Email or WhatsApp Phone Number" }
   };
   const pm = portalMeta[portal] || portalMeta.student;
   const vObj = state.vendors.find(x => x.id === state.pendingFollowId);
@@ -735,7 +754,7 @@ export function renderAuthPage() {
       <button type="button" class="filter-pill ${!isSignIn ? "active" : ""}" style="justify-content:center;padding:8px 10px;border-radius:7px" data-act="auth-tab" data-tab="signup"><i class="ph-bold ph-user-plus"></i><span>Sign Up (New)</span></button>
     </div>
     ${isSignIn ? `
-      <div class="form-group"><label>${pm.idPlaceholder}</label><input id="loginIdInput" class="form-control" autocomplete="username" placeholder="Enter your email, name or phone…"></div>
+      <div class="form-group"><label>${pm.idPlaceholder}</label><input id="loginIdInput" class="form-control" autocomplete="username" placeholder="Enter your email or WhatsApp phone number…"></div>
       <div class="form-group">
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px">
           <label style="margin:0">Password</label>
@@ -743,30 +762,17 @@ export function renderAuthPage() {
         </div>
         <input id="loginPassInput" type="password" class="form-control" autocomplete="current-password" placeholder="Enter your password…">
       </div>
-      <button type="button" class="btn-amber wide-btn" style="margin-bottom:10px" data-act="do-signin"><i class="ph-bold ph-sign-in"></i><span>Sign In (${portal === "student" ? "Student" : (portal === "vendor" ? "Vendor" : "Staff / SUG")})</span></button>
+      <button type="button" class="btn-amber wide-btn" style="margin-bottom:10px" data-act="do-signin"><i class="ph-bold ph-sign-in"></i><span>Sign In (${portal === "student" ? "Student" : (portal === "vendor" ? "Vendor" : "Staff")})</span></button>
       <div style="text-align:center;font-size:11.5px;color:var(--text-muted)">New here? <button type="button" style="color:var(--em);font-weight:800;text-decoration:underline" data-act="auth-tab" data-tab="signup">Tap here to Sign Up</button></div>
     ` : `
-      <div class="form-group"><label>Full Name *</label><input id="suName" class="form-control" placeholder="e.g. Wonuola Adeyemi"></div>
-      <div class="form-group"><label><i class=&quot;ph-duotone ph-envelope-simple&quot;></i> Email Address *</label><input id="suEmail" type="email" class="form-control" autocomplete="email" placeholder="yourname@gmail.com"></div>
+      <div class="form-group"><label>Display Name <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label><input id="suName" class="form-control" maxlength="80" placeholder="e.g. Wonuola Adeyemi"></div>
+      <div class="form-group"><label><i class=\'ph-duotone ph-envelope-simple\'></i> Email Address <span style="font-weight:400;color:var(--text-muted)">(Gmail or any email)</span></label><input id="suEmail" type="email" class="form-control" autocomplete="email" placeholder="yourname@gmail.com"></div>
+      <div class="form-group"><label><i class=\'ph-duotone ph-whatsapp-logo\'></i> WhatsApp Phone Number</label><input id="suPhone" class="form-control" inputmode="tel" placeholder="09017639070"><div id="suWaPreview" style="font-size:10.5px;color:var(--em);font-weight:800;margin-top:2px;word-break:break-all"></div></div>
+      <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Sign in later with your Email or WhatsApp Phone Number. Matric number, business details and proof are only requested when you tap Apply for Verification inside your account.</p>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <div class="form-group"><label>${pm.deptLbl} *</label><input id="suDept" class="form-control" placeholder="${portal === "vendor" ? "Food / Wigs / Gadgets" : "Physics / Computer Science"}"></div>
-        <div class="form-group"><label>${portal === "student" ? "Academic Level" : "Role"}</label><select id="suLevel" class="form-control">
-          ${portal === "student" ? `
-            <option value="100L">100 Level (Fresher)</option><option value="200L">200 Level</option><option value="300L" selected>300 Level</option>
-            <option value="400L">400 Level</option><option value="500L">500 Level</option><option value="600L">600 Level</option><option value="Postgraduate">Postgraduate</option>
-          ` : (portal === "vendor" ? `
-            <option value="Campus Vendor" selected>Campus Business Vendor</option><option value="Adelabu Stall Owner">Adelabu Stall Owner</option><option value="Hostel Online Seller">Hostel / Online Seller</option>
-          ` : `
-            <option value="Lecturer / Academic Staff" selected>Lecturer / Academic Staff</option><option value="Administrative Staff">Administrative Staff</option>
-          `)}
-        </select></div>
+        <div class="form-group"><label><i class=\'ph-duotone ph-key\'></i> Create Password <span style="font-weight:400;color:var(--text-muted)">(min 8 characters)</span></label><input id="suPass" type="password" minlength="8" class="form-control" autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <div class="form-group"><label>Confirm Password</label><input id="suPass2" type="password" minlength="8" class="form-control" autocomplete="new-password" placeholder="Repeat password"></div>
       </div>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
-        <div class="form-group"><label>WhatsApp Number *</label><input id="suPhone" class="form-control" placeholder="09017639070"></div>
-        <div id="suWaPreview" style="font-size:10.5px;color:var(--em);font-weight:800;margin-top:-4px;margin-bottom:10px;word-break:break-all"></div>
-        <div class="form-group"><label><i class=&quot;ph-duotone ph-key&quot;></i> Create Password *</label><input id="suPass" type="password" class="form-control" autocomplete="new-password" placeholder="Min 4 characters"></div>
-      </div>
-      <div class="form-group"><label>Confirm Password *</label><input id="suPass2" type="password" class="form-control" autocomplete="new-password" placeholder="Repeat password"></div>
       <label style="display:flex;align-items:flex-start;gap:8px;padding:9px 10px;border-radius:9px;background:var(--bg-elevated);border:1px solid var(--line-border);margin-bottom:10px;cursor:pointer;font-size:11.5px;color:var(--text-sub);line-height:1.45">
         <input type="checkbox" id="suTermsCheck" style="width:17px;height:17px;margin-top:2px;accent-color:var(--em);flex-shrink:0">
         <span>I agree to the <button type="button" style="color:var(--amber);font-weight:800;text-decoration:underline" data-act="open-terms" data-sec="terms">Terms &amp; Conditions</button> and <button type="button" style="color:var(--em);font-weight:800;text-decoration:underline" data-act="open-terms" data-sec="privacy">Privacy Policy</button>, and understand De-Ade is a campus listing platform where transactions occur directly between buyers and vendors. <strong>I confirm I have read and will follow the Terms, that De-Ade is not my seller, agent, insurer, or guarantor, that I am responsible for my own account, my own listings, my own orders, my own disputes, any shared live location, any PDFs/photos I upload, and any claims or losses arising from me, and that I indemnify De-Ade accordingly.</strong> I confirm I am legally able to agree and will not use De-Ade to break any law.</span>
@@ -782,12 +788,12 @@ export function renderAuthPage() {
       ${state.nonStudentOpen ? `
         <div class="portal-role-grid">
           <button type="button" class="portal-role-card ${portal === "vendor" ? "active" : ""}" data-act="auth-portal" data-portal="vendor">
-            <strong style="font-size:12.5px;color:var(--amber)"><i class=&quot;ph-duotone ph-storefront&quot;></i> Vendors</strong>
+            <strong style="font-size:12.5px;color:var(--amber)"><i class=\'ph-duotone ph-storefront\'></i> Vendors</strong>
             <span style="font-size:10.5px;color:var(--text-muted)">Student &amp; Adelabu business owners</span>
           </button>
           <button type="button" class="portal-role-card ${portal === "staff" ? "active" : ""}" data-act="auth-portal" data-portal="staff">
-            <strong style="font-size:12.5px;color:#C084FC"><i class=&quot;ph-duotone ph-bank&quot;></i> Staff, Lecturers &amp; SUG</strong>
-            <span style="font-size:10.5px;color:var(--text-muted)">Lecturers, SUG &amp; Academic Tutors</span>
+            <strong style="font-size:12.5px;color:#C084FC"><i class=\'ph-duotone ph-bank\'></i> Staff &amp; Lecturers</strong>
+            <span style="font-size:10.5px;color:var(--text-muted)">Lecturers and approved staff (manual approval)</span>
           </button>
         </div>
       ` : ""}
@@ -824,6 +830,44 @@ export function saveProfile() {
   syncAccountStateToUser(); persist(); closeModal(); Sound.chime();
   toast("✓ Profile updated everywhere");
   renderStage();
+}
+
+export function openVerificationModal() {
+  if (!state.currentUser) { openAuthModal("signin"); return; }
+  Sound.tone(540, .04);
+  const u = state.currentUser;
+  const deptVal = u.dept && u.dept !== "UniAbuja" ? u.dept : "";
+  openModal(`${modalHead("Apply for Verification / Verify My Business", "ph-seal-check")}
+    <p style="font-size:12px;color:var(--text-sub);margin-bottom:10px">Verification is optional and only collected when you choose to apply. Fill the details you want reviewed and send them to the De-Ade team by email.</p>
+    <div class="form-group"><label>Full Name</label><input id="vfName" class="form-control" maxlength="80" value="${esc(u.name || "")}"></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="form-group"><label>Matric Number <span style="font-weight:400;color:var(--text-muted)">(students, optional)</span></label><input id="vfMatric" class="form-control" maxlength="40" placeholder="e.g. 2022/1/12345"></div>
+      <div class="form-group"><label>Department / Faculty <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label><input id="vfDept" class="form-control" maxlength="80" value="${esc(deptVal)}"></div>
+    </div>
+    <div class="form-group"><label>Business / Store Name <span style="font-weight:400;color:var(--text-muted)">(vendors, optional)</span></label><input id="vfBusiness" class="form-control" maxlength="80" placeholder="e.g. Henny Gadget Store"></div>
+    <div class="form-group"><label>Verification Details / Proof Links</label><textarea id="vfDetails" class="form-control" rows="3" maxlength="600" placeholder="Tell us what to verify, your stall location, or links to proof..."></textarea></div>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Verification requests are reviewed at <b>${SUPPORT_EMAIL}</b>. Tap below to open Gmail with your details filled in, or copy the email address.</p>
+    <button type="button" class="btn-amber wide-btn" data-act="send-verification-mail"><i class="ph-bold ph-envelope-simple"></i><span>Send Verification Request via Gmail</span></button>
+    <button type="button" class="btn-emerald-outline wide-btn" style="margin-top:8px" data-act="copy-verification-email"><i class="ph-bold ph-copy"></i><span>Copy ${SUPPORT_EMAIL}</span></button>`, false);
+}
+
+export function sendVerificationMail() {
+  const u = state.currentUser;
+  if (!u) { openAuthModal("signin"); return; }
+  const g = id => ((($(id) || {}).value) || "").trim();
+  const lines = [
+    "De-Ade Verification Request",
+    "Name: " + (cleanInput(g("vfName"), 80) || u.name || "Account holder"),
+    "Account email: " + (u.email || "not set"),
+    "WhatsApp: " + (u.phone || "not set"),
+    "Matric Number: " + (cleanInput(g("vfMatric"), 40) || "Not provided"),
+    "Department / Faculty: " + (cleanInput(g("vfDept"), 80) || "Not provided"),
+    "Business / Store Name: " + (cleanInput(g("vfBusiness"), 80) || "Not provided"),
+    "Verification Details: " + (cleanMultiline(g("vfDetails"), 600) || "Not provided")
+  ];
+  const subject = encodeURIComponent("De-Ade Verification Request - " + (u.name || "Account"));
+  const body = encodeURIComponent(lines.join("\n"));
+  openUrl("mailto:" + SUPPORT_EMAIL + "?subject=" + subject + "&body=" + body);
 }
 
 async function sendWelcomeEmail(email, name) {

@@ -1,17 +1,17 @@
-import { DEFAULT_ORDER_WA, EXTRA_SLOT_FEE, MAX_IMAGE_BYTES, VIDEO_PASS_FEE, VOLUNTEER_ROLE_PRESETS } from "./config.js";
+import { DEFAULT_ORDER_WA, EXTRA_SLOT_FEE, MAX_IMAGE_BYTES, SUPPORT_EMAIL, VIDEO_PASS_FEE, VOLUNTEER_ROLE_PRESETS } from "./config.js";
 import { $, $$, Sound, cleanInput, cleanMultiline, debounce, deviceNotify, hidePush, naira, openUrl, sSet, toast, waLink, waPhone } from "./utils.js";
 import { persist, state } from "./state.js";
 import { deleteSupabaseStorageObjects, pullCloud, pushCloud, uploadBlobToSupabaseBucket } from "./cloud.js";
-import { canManageEvent, canManageStore, canPostPulse, deleteMyAccount, doLogout, doSignIn, doSignUp, isAdmin, isTutorOnly, isTutorOrAdmin, openAuthModal, openChangePasswordModal, openDeleteAccountModal, openEditProfile, requestForgotPasswordCode, requireAuth, saveChangedPassword, saveProfile, startForgotPassword, verifyForgotPasswordCode } from "./auth.js";
+import { canManageEvent, canManageStore, canPostPulse, deleteMyAccount, doLogout, doSignIn, doSignUp, isAdmin, isTutorOnly, isTutorOrAdmin, openAuthModal, openChangePasswordModal, openDeleteAccountModal, openEditProfile, openVerificationModal, requestForgotPasswordCode, requireAuth, saveChangedPassword, saveProfile, sendVerificationMail, startForgotPassword, verifyForgotPasswordCode } from "./auth.js";
 import { Analytics, exportDiagnostics, fetchAdminDiagnostics, pruneOldDiagnostics } from "./analytics.js";
 import { buildNav, closeModal, hardRefresh, hideHelpFab, openDrawer, openPageHelp, renderStage, switchTab, toggleHelpFab, togglePreview, toggleSound, toggleTheme, toggleWall, updateChrome } from "./ui.js";
 import { addToCart, buildProdSlides, checkout, clickAd, debouncedMarketRefresh, directOrder, findProduct, followStore, getEffectiveProductPrice, goToProdSlide, isReviewOwnedByMe, openCart, openProduct, openReportProductModal, openStoreProfile, pauseAds, postProdReview, postStoreReview, refreshMarketResults, renderProductModal, scrollToAdIndex, setStars, shareProduct, shareStore, startAdsCarousel, stepAdSlide, stepProdSlide, stopAdsCarousel, stripInlineVariantPrice, submitProductReport, syncAdDots, toggleLike } from "./modules/market.js";
 import { applyDiscount, confirmDeleteStore, deleteStore, goVendorStudio, gpsConfirmAddress, hasActiveVideoPass, manageStoreById, maxAllowedImageSlots, myStore, openArrangeExistingProduct, openDiscount, openEditStore, openRunAd, publishProduct, refreshDraftMediaArranger, renderArrangeProductModal, saveAd, saveStoreEdits, sendBlast, showAIHelper, submitNewStore, syncProductMediaFields, toggleStock, vendorAlert, withdrawProduct } from "./modules/vendor.js";
-import { closeSugSlidePage, confirmDeleteEvent, createEventFlow, currentCenterIndex, deleteEvent, openEventDetail, openEventEditor, openPulseNotices, openPulsePolls, openPulseRights, openSugSlideCreator, openSugSlidePage, pulseNoticeDelete, pulseNoticeNew, pulsePollClose, pulsePollNew, pulsePollVote, pulseVolunteers, saveEvent, savePulseNotice, savePulsePoll, scrollPulseTo, setReminder, sugTickerSlides, volunteer } from "./modules/pulse.js";
+import { closeSugSlidePage, confirmDeleteEvent, createEventFlow, currentCenterIndex, deleteEvent, openEventDetail, openEventEditor, openPulseNotices, openPulsePolls, openSugSlideCreator, openSugSlidePage, pulseNoticeDelete, pulseNoticeNew, pulsePollClose, pulsePollNew, pulsePollVote, pulseVolunteers, saveEvent, savePulseNotice, savePulsePoll, scrollPulseTo, setReminder, sugTickerSlides, volunteer } from "./modules/pulse.js";
 import { bookTutor, deletePdfById, findPdf, followTutor, openAddReminder, openCreateCbt, openEditPdfModal, openPQ, openPostResult, openTutorAlert, openTutorEdit, openTutorProfile, renderCbt, saveCbt, savePdfEdit, saveReminder, saveTutor, sendTutorAlert, startCbt, stopCbtTimer, submitCbt, submitPdf, submitResult, toggleOffline, togglePdfHiddenById } from "./modules/study.js";
 import { detectGPS, focusLandmark, focusStoreOnMap, handleKekeWaitlist, openKekeSoon, openLiveLocation, resetMap, setLeafletMap, shareLiveLocationLink, startLiveLocationShare, stopLiveLocationShare } from "./modules/map.js";
 import { approvePay, grantPurchase, openDonate, openPay, openPaymentsHub, openReceipt, payBank, payPaystack, savePayKeys, submitBankProof } from "./modules/payments.js";
-import { applyBroadcastTemplate, confirmWipe, doWipe, openAdmin, openAdminEditProdModal, openAdminEditStoreModal, openAdminEditUserModal, openAdminInsight, openBroadcast, promoteUser, saveAdminEditProd, saveAdminEditStore, saveAdminEditUser, saveBroadcastAccounts, sendBroadcast, sendMassBroadcast } from "./modules/admin.js";
+import { applyBroadcastTemplate, approveStaffUser, confirmWipe, doWipe, openAdmin, openAdminEditProdModal, openAdminEditStoreModal, openAdminEditUserModal, openAdminInsight, openBroadcast, promoteUser, saveAdminEditProd, saveAdminEditStore, saveAdminEditUser, saveBroadcastAccounts, sendBroadcast, sendMassBroadcast } from "./modules/admin.js";
 import { applyCroppedImage, copyVendorInviteWriteup, oneTapInstall, openAbout, openAppTour, openImageCropper, openInstall, openNotifications, openSettings, openTemplatePicker, openTermsModal, openTrustSafety, openVendorOnboarding, readKeepAspect, saveAbout, selectTemplateImage, testPush, validateImageSize, validateVideoSize } from "./modules/modals.js";
 
 function actOf(el) { let n = el; while (n && n !== document) { if (n.dataset && n.dataset.act) return n; n = n.parentNode; } return null; }
@@ -74,7 +74,7 @@ document.addEventListener("click", function (e) {
       else {
         state.authPortalGroup = "staff";
         state.nonStudentOpen = true;
-        state.pendingAuthMessage = "<i class=&quot;ph-duotone ph-bank&quot;></i> Sign in with the SUG Executive or Admin account to publish a pinned official event on Pulse.";
+        state.pendingAuthMessage = "Sign in with the Director of Academics or Admin account to publish a pinned official update on Pulse.";
         state.pendingAuthAction = () => openEventEditor(null);
         openAuthModal("signin");
       }
@@ -90,7 +90,6 @@ document.addEventListener("click", function (e) {
     case "pulse-poll-vote": pulsePollVote(d.poll, Number(d.idx)); break;
     case "pulse-poll-close": pulsePollClose(d.poll); break;
     case "pulse-volunteers": pulseVolunteers(); break;
-    case "pulse-rights": openPulseRights(); break;
     case "pulse-events-scroll": {
       state.eventCategoryFilter = "All";
       renderStage();
@@ -116,9 +115,33 @@ document.addEventListener("click", function (e) {
     case "donate": openDrawer(false); openDonate(); break;
     case "donate-amt": state.selectedDonateAmt = Number(d.a) || 2000; openDonate(); break;
     case "copy-donate-acct": {
-      const acct = (state.payConfig && state.payConfig.bankAccount) ? state.payConfig.bankAccount.replace(/\s+/g, "") : "9017639070";
+      const bank = d.bank === "kuda" ? "kuda" : "opay";
+      const acct = bank === "kuda" ? String((state.payConfig && state.payConfig.kudaAccount) || "") : String((state.payConfig && state.payConfig.opayAccount) || "");
+      if (!acct) break;
       if (navigator.clipboard) navigator.clipboard.writeText(acct).catch(() => {});
-      Sound.chime(); toast("✓ Account number copied: " + acct); break;
+      Sound.chime(); toast("✓ " + (bank === "kuda" ? "Kuda" : "Opay") + " account number copied: " + acct); break;
+    }
+    case "copy-pay-value": {
+      const val = String(d.val || "").trim().slice(0, 80);
+      if (!val) break;
+      if (navigator.clipboard) navigator.clipboard.writeText(val).catch(() => {});
+      Sound.chime(); toast("✓ Copied: " + val); break;
+    }
+    case "pay-proof-wa": {
+      const amount = Number(d.amount) || 0, purpose = String(d.purpose || "payment"), ref = String(d.ref || "");
+      const msg = "Hi De-Ade Team, I have sent a transfer of " + naira(amount) + " for " + purpose + " (Ref: " + ref + "). Here is my proof of payment.";
+      openUrl(waLink((state.payConfig && state.payConfig.supportPhone) || DEFAULT_ORDER_WA, msg)); break;
+    }
+    case "pay-proof-mail": {
+      const amount = Number(d.amount) || 0, purpose = String(d.purpose || "payment"), ref = String(d.ref || "");
+      const subject = encodeURIComponent("De-Ade Payment Proof - " + ref);
+      const body = encodeURIComponent("Hi De-Ade Team,\n\nI have sent a transfer of " + naira(amount) + " for " + purpose + ".\nReference: " + ref + "\nAccount name: " + ((state.currentUser && state.currentUser.name) || "") + "\n\nProof attached below.");
+      openUrl("mailto:" + SUPPORT_EMAIL + "?subject=" + subject + "&body=" + body); break;
+    }
+    case "pay-hosted-link": {
+      const link = String((state.payConfig && state.payConfig.hostedPayLink) || "").trim();
+      if (!link) { Sound.err(); toast("No hosted payment link has been configured yet"); break; }
+      openUrl(link); break;
     }
     case "donate-checkout": {
       const inp = $("donateCustomInput");
@@ -130,7 +153,7 @@ document.addEventListener("click", function (e) {
     case "donate-wa": {
       const inp = $("donateCustomInput");
       const amt = Math.max(100, Number((inp && inp.value) || state.selectedDonateAmt || 2000));
-      openUrl(waLink(state.payConfig.supportPhone || DEFAULT_ORDER_WA, `Hi De-Ade Team <i class=&quot;ph-fill ph-heart&quot;></i>! I want to support/donate ${naira(amt)} to the Digital Adelabu campus project.`));
+      openUrl(waLink(state.payConfig.supportPhone || DEFAULT_ORDER_WA, `Hi De-Ade Team <i class=\'ph-fill ph-heart\'></i>! I want to support/donate ${naira(amt)} to the Digital Adelabu campus project.`));
       break;
     }
     case "wa-support": openUrl(waLink(state.payConfig.supportPhone || DEFAULT_ORDER_WA, "Hi De-Ade Team, I need assistance with the Digital Adelabu campus app.")); break;
@@ -140,6 +163,9 @@ document.addEventListener("click", function (e) {
     case "admin-insight": if (!isAdmin()) break; openAdminInsight(d.kind); break;
     case "edit-profile": openEditProfile(); break;
     case "save-profile": saveProfile(); break;
+    case "apply-verification": openDrawer(false); openVerificationModal(); break;
+    case "send-verification-mail": sendVerificationMail(); break;
+    case "copy-verification-email": { if (navigator.clipboard) navigator.clipboard.writeText(SUPPORT_EMAIL).catch(() => {}); Sound.chime(); toast("✓ Verification email copied: " + SUPPORT_EMAIL); break; }
     case "help-fab": e.stopPropagation(); openPageHelp(); break;
     case "help-fab-hide": e.stopPropagation(); hideHelpFab(); break;
     case "toggle-help-fab": toggleHelpFab(); break;
@@ -336,7 +362,7 @@ document.addEventListener("click", function (e) {
     }
     case "ev-accent": { const v = d.accent || ""; const hidden = $("evAccent"); if (hidden) hidden.value = v; const row = hidden && hidden.parentNode ? hidden.parentNode : null; if (row) row.querySelectorAll(".ev-accent-swatch").forEach(b => b.classList.toggle("sel", (b.getAttribute("data-accent") || "") === v)); Sound.tone(560, .04); break; }
     case "event": openEventDetail(d.e); break;
-    case "edit-event": { const ev = state.events.find(x => x.id === d.e); if (!canManageEvent(ev)) { Sound.err(); toast("Only SUG or an Admin can edit this event"); return; } openEventEditor(ev); break; }
+    case "edit-event": { const ev = state.events.find(x => x.id === d.e); if (!canManageEvent(ev)) { Sound.err(); toast("Only the Director of Academics or an Admin can edit this event"); return; } openEventEditor(ev); break; }
     case "confirm-delete-event": confirmDeleteEvent(d.e); break;
     case "delete-event": deleteEvent(d.e); break;
     case "save-event": saveEvent(); break;
@@ -376,7 +402,7 @@ document.addEventListener("click", function (e) {
     case "del-reminder": state.studyReminders = state.studyReminders.filter(x => x.id !== d.r); persist(); Sound.tone(440, .05); renderStage(); break;
     case "tutor-studio": openDrawer(false);
       if (isTutorOrAdmin()) { state.activeTab = "study"; state.roleMode = "student"; renderStage(); setTimeout(openTutorEdit, 140); }
-      else { Sound.err(); toast("Sign in under Staff / Tutor to open the Ambassador Studio"); openAuthModal("signin"); } break;
+      else { Sound.err(); toast("Sign in as Tutor or Admin to open the Private Tutor Setup Studio"); openAuthModal("signin"); } break;
 
     case "map-zone": state.mapZoneFilter = d.z; state.mapSoloStoreId = null; state.mapSoloLandmarkId = null; Sound.tone(520, .04); renderStage(); break;
     case "map-layer": state.mapLayerStyle = d.l; setLeafletMap(null); Sound.tone(540, .04); renderStage(); break;
@@ -399,9 +425,9 @@ document.addEventListener("click", function (e) {
     case "payments": openDrawer(false); openPaymentsHub(); break;
     case "pay": openDrawer(false); openPay(d.amount, d.purpose); break;
     case "pay-paystack": payPaystack(d.amount, d.purpose); break;
-    case "pay-bank": payBank(d.amount, d.purpose); break;
+    case "pay-bank": payBank(d.amount, d.purpose, d.ref); break;
     case "pay-grant": grantPurchase(d.purpose, d.amount, "admin-grant", "admin grant"); break;
-    case "submit-bank": submitBankProof(d.amount, d.purpose); break;
+    case "submit-bank": submitBankProof(d.amount, d.purpose, d.ref); break;
     case "approve-pay": approvePay(d.id); break;
     case "save-pay-keys": savePayKeys(); break;
     case "admin": openAdmin(); if (state.adminSubTab === "diagnostics") fetchAdminDiagnostics(false); break;
@@ -613,6 +639,7 @@ document.addEventListener("click", function (e) {
     case "save-broadcast-accounts": saveBroadcastAccounts(); break;
     case "send-mass-broadcast": sendMassBroadcast(); break;
     case "promote": promoteUser(d.u, d.role); break;
+    case "approve-staff": approveStaffUser(d.u); break;
     case "confirm-wipe": confirmWipe(); break;
     case "do-wipe": doWipe(); break;
     case "test-push": testPush(Number(d.delay || 0)); break;

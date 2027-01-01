@@ -8,6 +8,8 @@ export const $$ = sel => Array.prototype.slice.call(document.querySelectorAll(se
 
 export function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c])); }
 
+export function stripHtml(s) { return String(s == null ? "" : s).replace(/<[^>]*>/g, ""); }
+
 export function sGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 
 export function sSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -154,7 +156,7 @@ let toastTimer = null;
 
 export function toast(msg, ms) {
   const t = $("toastMsg"); if (!t) return;
-  t.textContent = msg; t.classList.add("show");
+  t.textContent = stripHtml(msg); t.classList.add("show");
   clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms || 2400);
 }
 
@@ -162,7 +164,7 @@ let pushTimer = null;
 
 function pushBanner(title, body) {
   const b = $("livePushBanner"); if (!b) return;
-  $("livePushTitle").textContent = title; $("livePushBody").textContent = body;
+  $("livePushTitle").textContent = stripHtml(title); $("livePushBody").textContent = stripHtml(body);
   b.classList.add("show");
   if (navigator.vibrate) { try { navigator.vibrate([120, 60, 120]); } catch (e) {} }
   Sound.chime();
@@ -172,7 +174,8 @@ function pushBanner(title, body) {
 export function hidePush() { const b = $("livePushBanner"); if (b) b.classList.remove("show"); }
 
 export async function deviceNotify(title, body) {
-  pushBanner(title, body);
+  const cleanTitle = stripHtml(title), cleanBody = stripHtml(body);
+  pushBanner(cleanTitle, cleanBody);
   if (!("Notification" in window) || !IS_SECURE_CTX) return;
   try {
     let perm = Notification.permission;
@@ -180,9 +183,9 @@ export async function deviceNotify(title, body) {
     if (perm !== "granted") return;
     if ("serviceWorker" in navigator) {
       const reg = await navigator.serviceWorker.getRegistration();
-      if (reg && reg.showNotification) { await reg.showNotification(title, { body, icon: "icon.jpg", badge: "icon.jpg", vibrate: [150, 70, 150], tag: "de-ade-" + Date.now() }); return; }
+      if (reg && reg.showNotification) { await reg.showNotification(cleanTitle, { body: cleanBody, icon: "icon.jpg", badge: "icon.jpg", vibrate: [150, 70, 150], tag: "de-ade-" + Date.now() }); return; }
     }
-    new Notification(title, { body, icon: "icon.jpg" });
+    new Notification(cleanTitle, { body: cleanBody, icon: "icon.jpg" });
   } catch (e) {}
 }
 
@@ -192,8 +195,9 @@ export function visibleNotifs() {
 }
 
 export function addNotification(vendor, text, pushTitle, targetUserId) {
-  state.notifications.unshift({ id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 1000), vendor, text, time: "Just now", unread: true, ts: Date.now(), toUserId: targetUserId || null });
+  const cleanVendor = stripHtml(vendor), cleanText = stripHtml(text);
+  state.notifications.unshift({ id: "n_" + Date.now() + "_" + Math.floor(Math.random() * 1000), vendor: cleanVendor, text: cleanText, time: "Just now", unread: true, ts: Date.now(), toUserId: targetUserId || null });
   persist(); updateChrome();
   const forMe = !targetUserId || (state.currentUser && String(state.currentUser.id) === String(targetUserId));
-  if (pushTitle && forMe) deviceNotify(pushTitle, text);
+  if (pushTitle && forMe) deviceNotify(stripHtml(pushTitle), cleanText);
 }

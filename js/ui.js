@@ -108,7 +108,7 @@ function buildDrawer() {
   let items;
   if (isTutorOnly()) {
     items = [
-      ["graduation-cap", "Ambassador Studio (Tutor)", "tutor-studio", "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i>"],
+      ["graduation-cap", "Tutor Setup Studio", "tutor-studio", "TUTOR"],
       ["key", "Change My Password", "change-pw", ""],
       ["gear-six", "Settings (Sound & Theme)", "settings", ""],
       ["student", "Account: " + state.currentUser.name, "auth", ""],
@@ -125,21 +125,20 @@ function buildDrawer() {
       ["lifebuoy", sGet("de_ade_help_fab_hidden") === "true" ? "Show Floating Help Button" : "Hide Floating Help Button", "toggle-help-fab", ""],
       ["student", state.currentUser ? "Account: " + state.currentUser.name : "Sign In / Sign Up Page", "auth", ""],
       ["moped", "Send Keke (Coming Soon)", "keke", "SOON"],
-      ["hand-heart", "Donate / Support De-Ade Devs", "donate", "<i class=&quot;ph-fill ph-heart&quot;></i>"],
-      ["receipt", "Vendor Receipt Generator", "receipt", ""],
+      ["hand-heart", "Donate / Support De-Ade Devs", "donate", "<i class=\'ph-fill ph-heart\'></i>"],
       ["arrows-clockwise", "Force Update App (Clear Cache)", "hard-refresh", "v" + APP_VERSION],
       ["file-text", "Terms & Privacy Policy", "open-terms", ""]
     ];
-    if (canPostPulse()) items.splice(3, 0, ["confetti", "Publish Campus Event (Pulse)", "create-event", "SUG/ADMIN"]);
+    if (canPostPulse()) items.splice(3, 0, ["confetti", "Publish Official Update (Pulse)", "create-event", "OFFICIAL"]);
     if (state.currentUser) items.splice(4, 0, ["key", "Change My Password", "change-pw", ""]);
-    if (isTutorOrAdmin()) items.splice(7, 0, ["graduation-cap", "Ambassador Studio (Tutor)", "tutor-studio", "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i>"]);
+    if (isTutorOrAdmin()) items.splice(7, 0, ["graduation-cap", "Tutor Setup Studio", "tutor-studio", "TUTOR"]);
     if (isAdmin()) {
-      items.unshift(["shield-check", "Admin Moderation Page", "admin", "<i class=&quot;ph-fill ph-crown&quot;></i>"]);
-      items.splice(4, 0, ["wallet", "Payments & EmailJS Hub", "payments", "<i class=&quot;ph-duotone ph-coins&quot;></i>"]);
+      items.unshift(["shield-check", "Admin Moderation Page", "admin", "<i class=\'ph-fill ph-crown\'></i>"]);
+      items.splice(4, 0, ["wallet", "Payments & EmailJS Hub", "payments", "<i class=\'ph-duotone ph-coins\'></i>"]);
     }
   }
   const helpSvg = `<svg viewBox="0 0 24 24" style="width:18px;height:18px;stroke:var(--amber);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0"><circle cx="12" cy="12" r="9.5"></circle><path d="M9.2 9.2a2.8 2.8 0 1 1 4.3 2.4c-.9.6-1.5 1.1-1.5 2.2"></path><circle cx="12" cy="17.2" r=".8" fill="var(--amber)"></circle></svg>`;
-  const roleLabel = state.currentUser ? (state.currentUser.role === "admin" ? "<i class=&quot;ph-fill ph-crown&quot;></i> Admin" : (state.currentUser.role === "sug" ? "<i class=&quot;ph-duotone ph-confetti&quot;></i> SUG Executive" : (state.currentUser.role === "tutor" ? "<i class=&quot;ph-duotone ph-graduation-cap&quot;></i> Tutor" : (state.currentUser.role === "staff" ? "<i class=&quot;ph-duotone ph-bank&quot;></i> Staff / Lecturer" : (state.currentUser.role === "vendor" ? "<i class=&quot;ph-duotone ph-storefront&quot;></i> Vendor" : "✓ Student"))))) : "";
+  const roleLabel = state.currentUser ? (state.currentUser.role === "admin" ? "<i class=\'ph-fill ph-crown\'></i> Admin" : (state.currentUser.role === "academics" ? "<i class=\'ph-duotone ph-confetti\'></i> Director of Academics" : (state.currentUser.role === "sug" ? "<i class=\'ph-duotone ph-confetti\'></i> Pulse Publisher" : (state.currentUser.role === "tutor" ? "<i class=\'ph-duotone ph-graduation-cap\'></i> Tutor" : (state.currentUser.role === "staff" ? "<i class=\'ph-duotone ph-bank\'></i> Staff / Lecturer" : (state.currentUser.role === "staff_pending" ? "<i class=\'ph-duotone ph-bank\'></i> Staff (Pending)" : (state.currentUser.role === "vendor" ? "<i class=\'ph-duotone ph-storefront\'></i> Vendor" : "Student"))))))) : "";
   $("drawerPanel").innerHTML =
     `<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;gap:8px">
        <div style="min-width:0"><strong style="font-size:15px;color:var(--amber);display:block">De-Ade Menu</strong>
@@ -242,7 +241,7 @@ export function openPageHelp() {
   const t = helpTopicForPage();
   Sound.tone(540, .04);
   openModal(`${modalHead(t.title, "ph-lifebuoy")}
-    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Quick help tailored to this exact page <i class=&quot;ph-fill ph-lightbulb&quot;></i></p>
+    <p style="font-size:11px;color:var(--text-muted);margin-bottom:10px">Quick help tailored to this exact page <i class=\'ph-fill ph-lightbulb\'></i></p>
     <div style="display:flex;flex-direction:column;gap:8px;margin:0 0 12px">
       ${t.tips.map(tip => `<div style="display:flex;gap:8px;align-items:flex-start;background:var(--bg-solid);border:1px solid var(--line-border);border-radius:9px;padding:8px 10px;font-size:12px;color:var(--text-sub)"><i class="ph-fill ph-check-circle" style="color:var(--em);font-size:16px;flex-shrink:0;margin-top:1px"></i><span>${tip}</span></div>`).join("")}
     </div>
@@ -250,7 +249,7 @@ export function openPageHelp() {
       <button class="btn-emerald-outline" style="height:38px" data-act="help"><i class="ph-bold ph-compass"></i><span>Interactive Tour &amp; Contact</span></button>
       <button class="btn-danger-outline" style="height:38px" data-act="help-fab-hide"><i class="ph-bold ph-eye-slash"></i><span>Hide This Button</span></button>
     </div>
-    <p style="font-size:10px;color:var(--text-muted);margin-top:8px;text-align:center">Changed your mind? <i class=&quot;ph-bold ph-list&quot;></i> Menu → Show Floating Help Button</p>`, false);
+    <p style="font-size:10px;color:var(--text-muted);margin-top:8px;text-align:center">Changed your mind? <i class=\'ph-bold ph-list\'></i> Menu → Show Floating Help Button</p>`, false);
 }
 
 export function hideHelpFab() {

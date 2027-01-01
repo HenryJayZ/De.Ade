@@ -1,0 +1,28 @@
+:root, html[data-theme="dark"]{
+  --bg-solid:#0B1D13; --bg-surface:#122B1D; --bg-elevated:#183826; --card-bg:#143020;
+  --header-bg:#0E2418; --line-border:#264B36; --card-border:1px solid #264B36;
+  --em:#34D399; --em-ink:#052016; --amber:#F59E0B; --amber-hot:#FF7A1A; --amber-ink:#241300;
+  --text-main:#F9FAFB; --text-sub:#E8F0E8; --text-muted:#B0C4B7;
+  --price-pill-bg:#06190F; --price-pill-text:#F59E0B; --danger:#EF4444;
+  --shadow-soft:0 4px 14px rgba(0,0,0,.35); --glass:rgba(6,25,15,.88);
+  --card-pill-glass:rgba(6,25,15,.88);
+}
+html[data-theme="light"]{
+  --bg-solid:#F2F7F4; --bg-surface:#FFFFFF; --bg-elevated:#E8F2EC; --card-bg:#FFFFFF;
+  --header-bg:#FFFFFF; --line-border:#CBE2D4; --card-border:.85px solid rgba(5,150,105,.45);
+  --em:#059669; --em-ink:#FFFFFF; --amber:#F59E0B; --amber-hot:#EA580C; --amber-ink:#1F1200;
+  --text-main:#0A2216; --text-sub:#1E3A2B; --text-muted:#526E5E;
+  --price-pill-bg:#0A2216; --price-pill-text:#FBBF24; --danger:#DC2626;
+  --shadow-soft:0 2px 8px rgba(5,150,105,.06); --glass:rgba(6,25,15,.86);
+  --card-pill-glass:rgba(6,25,15,.88);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg-solid);color:var(--text-main);
+  font-family:'DM Sans Variable','DM Sans',system-ui,-apple-system,sans-serif;font-size:14px;line-height:1.4;min-height:100vh}
+h1,h2,h3,.brand-title{font-family:'Bricolage Grotesque Variable','Bricolage Grotesque','DM Sans',system-ui,sans-serif}
+button{font:inherit;cursor:pointer;border:0;color:inherit;background:none;touch-action:manipulation}
+input,select,textarea{font-family:inherit}
+i[class*="ph-"]{display:inline-flex;align-items:center;justify-content:center;line-height:1;vertical-align:middle}
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-thumb{background:var(--line-border);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}

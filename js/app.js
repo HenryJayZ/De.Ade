@@ -1,6 +1,6 @@
 import { APP_VERSION, DEFAULT_ORDER_WA, EMAILJS_DEFAULTS, IS_SECURE_CTX } from "./config.js";
 import { $, sGet, sSet } from "./utils.js";
-import { restoreAccountStateFromUser, restoreUiState, setBootPersistBlocked, state, stripLegacySeedData } from "./state.js";
+import { ensureExampleMarketData, restoreAccountStateFromUser, restoreUiState, setBootPersistBlocked, state, stripLegacySeedData } from "./state.js";
 import { normalizeVendorsList, pullCloud } from "./cloud.js";
 import { Analytics } from "./analytics.js";
 import { applyTheme, buildNav, renderStage, syncMobileBottomBar, updateChrome } from "./ui.js";
@@ -53,6 +53,7 @@ function migrate() {
     }
   });
   normalizeVendorsList(state.vendors);
+  ensureExampleMarketData();
   if (state.wallpaper3d) document.body.classList.add("use-3d-wallpaper");
 }
 

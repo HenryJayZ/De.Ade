@@ -1,4 +1,4 @@
-export const APP_VERSION = "28.0";
+export const APP_VERSION = "28.1";
 
 export const TERMS_VERSION = "2026-12-05";
 

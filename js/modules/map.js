@@ -150,7 +150,7 @@ export function initLeaflet() {
         <div style="display:flex;align-items:center;gap:8px;margin-bottom:6px">
           <img src="${esc(v.avatarUrl || DEFAULT_AVATAR)}" style="width:40px;height:40px;border-radius:50%;border:2px solid #F59E0B;flex-shrink:0;object-fit:cover" alt="">
           <div><div style="font-weight:800;font-size:13px">${esc(v.name)}</div>
-          <div style="font-size:10.5px;color:#34D399;font-weight:700">★ ${esc(v.rating)} · ${(v.catalog || []).length} products · ${esc(v.category)}</div></div></div>
+          <div style="font-size:10.5px;color:#34D399;font-weight:700">${v.isExample === true ? "Example store · " + (v.catalog || []).length + " products · " + esc(v.category) : "★ " + esc(v.rating) + " · " + (v.catalog || []).length + " products · " + esc(v.category)}</div></div></div>
         <div style="font-size:11px;margin-bottom:5px;line-height:1.35">${esc(v.desc)}</div>
         <div style="font-size:10.5px;color:#FBBF24;font-weight:700;margin-bottom:8px"> ${esc(v.location)}</div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:5px">

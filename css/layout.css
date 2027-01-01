@@ -144,3 +144,7 @@ html[data-theme="light"] body.use-3d-wallpaper{background-image:linear-gradient(
 @keyframes deAdeProgressFill{0%{width:8%}60%{width:78%}100%{width:100%}}
 .loading-dots{display:inline-block;animation:deAdeBlink 1.4s infinite both}
 @keyframes deAdeBlink{0%,20%{opacity:0}50%{opacity:1}100%{opacity:0}}
+.example-pill{display:inline-flex;align-items:center;gap:4px;font-size:9px;font-weight:800;padding:2px 7px;border-radius:99px;background:rgba(56,189,248,.18);color:#38BDF8;border:1px solid #38BDF8;letter-spacing:.4px;text-transform:uppercase;white-space:nowrap}
+html[data-theme="light"] .example-pill{background:rgba(2,132,199,.12);color:#0369A1;border-color:#0284C7}
+.example-note{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 12px;border-radius:9px;background:var(--bg-elevated);border:1.5px dashed var(--line-border);font-size:11.5px;font-weight:700;color:var(--text-muted);text-align:center;line-height:1.4}
+

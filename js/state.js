@@ -317,10 +317,54 @@ export function normalizePayConfig(cfg) {
   return c;
 }
 
+export function ensureExampleMarketData() {
+  if (sGet("de_ade_examples_hidden") === "true") return;
+  if (!Array.isArray(state.vendors)) state.vendors = [];
+  if (!Array.isArray(state.sponsoredAds)) state.sponsoredAds = [];
+  seedVendors().forEach(sv => {
+    const idx = state.vendors.findIndex(v => v && v.id === sv.id);
+    if (idx < 0) {
+      state.vendors.push(JSON.parse(JSON.stringify(sv)));
+    } else if (state.vendors[idx].isExample !== true && !state.vendors[idx].ownerId && !state.vendors[idx].ownerEmail) {
+      state.vendors[idx] = JSON.parse(JSON.stringify(sv));
+    }
+  });
+  state.vendors.forEach(v => {
+    if (!v || v.isExample !== true) return;
+    v.isExample = true;
+    v.reviews = [];
+    (v.catalog || []).forEach(p => {
+      if (!p) return;
+      p.isExample = true;
+      p.prodReviews = [];
+      p.likes = 0;
+      p.videoUrl = "";
+      p.hasVideo = false;
+      if (Array.isArray(p.mediaItems)) p.mediaItems = p.mediaItems.filter(m => m && m.type !== "video");
+      if (Array.isArray(p.gallery)) p.gallery = p.gallery.filter(u => u && !String(u).includes("mixkit"));
+      if (Array.isArray(p.gallery) && p.gallery.length) { if (!p.img || String(p.img).includes("mixkit")) p.img = p.gallery[0]; }
+      else if (p.img) p.gallery = [p.img];
+      if (state.productLikesCount) state.productLikesCount[p.id] = 0;
+    });
+  });
+  seedAds().forEach(sa => {
+    const idx = state.sponsoredAds.findIndex(a => a && a.id === sa.id);
+    if (idx < 0) {
+      state.sponsoredAds.push(JSON.parse(JSON.stringify(sa)));
+    } else if (state.sponsoredAds[idx].isExample !== true && !state.sponsoredAds[idx].ownerId && !state.sponsoredAds[idx].ownerEmail) {
+      state.sponsoredAds[idx] = JSON.parse(JSON.stringify(sa));
+    }
+  });
+  state.sponsoredAds.forEach(a => {
+    if (!a) return;
+    if (a.isExample === true) a.isExample = true;
+  });
+}
+
 export function stripLegacySeedData() {
-  state.vendors = (state.vendors || []).filter(v => !(v && /^v[1-6]$/.test(v.id) && !v.ownerId && !v.ownerEmail));
+  state.vendors = (state.vendors || []).filter(v => !(v && v.isExample !== true && /^v[1-6]$/.test(v.id) && !v.ownerId && !v.ownerEmail));
   state.events = (state.events || []).filter(ev => !(ev && /^e[1-6]$/.test(ev.id)));
-  state.sponsoredAds = (state.sponsoredAds || []).filter(ad => !(ad && /^ad[1-5]$/.test(ad.id)));
+  state.sponsoredAds = (state.sponsoredAds || []).filter(ad => !(ad && ad.isExample !== true && /^ad[1-5]$/.test(ad.id) && !ad.ownerId && !ad.ownerEmail));
   state.notifications = (state.notifications || []).filter(n => !(n && (n.id === "n1" || n.id === "n2")));
   state.pulseNotices = (state.pulseNotices || []).filter(n => !(n && /^notice_seed_/.test(n.id || "")));
   state.pulsePolls = (state.pulsePolls || []).filter(p => !(p && /^poll_seed_/.test(p.id || "")));
@@ -337,6 +381,7 @@ export function stripLegacySeedData() {
   }
   if (state.myVendorId && /^v[1-6]$/.test(state.myVendorId) && !state.ownedStoreIds.length && !state.currentUser) state.myVendorId = null;
   normalizePayConfig(state.payConfig);
+  ensureExampleMarketData();
 }
 
 export function setBootPersistBlocked(v) {

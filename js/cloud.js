@@ -1,6 +1,6 @@
 import { DEFAULT_AVATAR, DEFAULT_COVER, DEFAULT_FLYER, DEFAULT_ORDER_WA, DEFAULT_PDF_IMG, IS_SECURE_CTX, SUPABASE_CONFIG } from "./config.js";
 import { $, cleanReviewerName, sSet } from "./utils.js";
-import { likeCountFor, normalizePayConfig, restoreAccountStateFromUser, state, stripLegacySeedData } from "./state.js";
+import { ensureExampleMarketData, likeCountFor, normalizePayConfig, restoreAccountStateFromUser, state, stripLegacySeedData } from "./state.js";
 import { renderStage } from "./ui.js";
 
 let cloudPushBusy = false;
@@ -293,6 +293,23 @@ export function normalizeVendorsList(list) {
       }
       p.likes = likeCountFor(p.id);
     });
+    if (v.isExample === true) {
+      v.isExample = true;
+      v.reviews = [];
+      v.catalog.forEach(p => {
+        if (!p) return;
+        p.isExample = true;
+        p.prodReviews = [];
+        p.likes = 0;
+        p.videoUrl = "";
+        p.hasVideo = false;
+        if (Array.isArray(p.mediaItems)) p.mediaItems = p.mediaItems.filter(m => m && m.type !== "video");
+        if (Array.isArray(p.gallery)) p.gallery = p.gallery.filter(u => u && !String(u).includes("mixkit"));
+        if (Array.isArray(p.gallery) && p.gallery.length) { if (!p.img || String(p.img).includes("mixkit")) p.img = p.gallery[0]; }
+        else if (p.img) p.gallery = [p.img];
+        if (state.productLikesCount) state.productLikesCount[p.id] = 0;
+      });
+    }
   });
 }
 
@@ -361,6 +378,7 @@ export async function pullCloud(silent) {
     });
     stripLegacySeedData();
     normalizeVendorsList(state.vendors);
+    ensureExampleMarketData();
     if (state.currentUser) restoreAccountStateFromUser(state.currentUser);
     if (!silent) {
       const bd = $("modalBackdrop");

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'de-ade-pwa-v28-0';
+const CACHE_NAME = 'de-ade-pwa-v28-1';
 const ASSETS = ['/', '/index.html', '/manifest.json', '/icon.jpg'];
 
 self.addEventListener('install', (e) => {

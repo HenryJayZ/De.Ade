@@ -389,7 +389,7 @@ export function openAdminInsight(kind) {
         + '<img src="' + esc(v.avatarUrl || DEFAULT_AVATAR) + '" class="catalog-thumb" loading="lazy" onerror="this.style.visibility=\'hidden\'" alt="">'
         + '<div style="min-width:0">'
         + '<div style="font-weight:800;font-size:12px">' + esc(v.name) + (v.verified ? ' <span style="color:var(--em);font-size:10px">✓ VERIFIED</span>' : "") + (hidden ? ' <span style="color:var(--danger);font-size:10px"> HIDDEN</span>' : "") + '</div>'
-        + '<div style="font-size:10px;color:var(--text-muted)">' + esc(v.location) + ' · ' + esc(v.category || "Store") + ' · ' + (v.catalog || []).length + ' products · ★ ' + esc(v.rating) + '</div>'
+        + '<div style="font-size:10px;color:var(--text-muted)">' + esc(v.location) + ' · ' + esc(v.category || "Store") + ' · ' + (v.catalog || []).length + ' products' + (v.isExample === true ? ' · Example listing' : ' · ★ ' + esc(v.rating)) + '</div>'
         + '<div style="font-size:10px;color:var(--text-muted)">Owner: ' + esc((owner && owner.name) || v.ownerName || "Demo / Seed Store") + (owner ? ' · ' + esc(owner.email) : (v.ownerEmail ? ' · ' + esc(v.ownerEmail) : "")) + '</div>'
         + '</div></div>'
         + '<div style="display:flex;gap:4px;flex-shrink:0;flex-wrap:wrap">'
@@ -651,6 +651,7 @@ export function confirmWipe() {
 }
 
 export function doWipe() {
+  sSet("de_ade_examples_hidden", "true");
   state.vendors = []; state.events = []; state.sponsoredAds = []; state.notifications = [];
   state.myVendorId = null; state.ownedStoreIds = []; state.ownedEventIds = []; state.cartItems = [];
   persist(); closeModal(); Sound.chime();

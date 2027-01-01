@@ -77,6 +77,7 @@ Other/              original backups, keystore and signing files (ignored by git
 | Private Tutor Setup Studio / Publish Live toggle | `js/modules/study.js` (`openTutorEdit`, `saveTutor`) and `state.tutorProfile` in `js/state.js` |
 | Edit Opay/Kuda accounts or hosted payment link | `js/modules/payments.js` (`openPaymentsHub`, `savePayKeys`); defaults in `js/state.js` |
 | Hide/show map landmarks | `js/config.js` (`LANDMARKS` `verified` flag); filter in `js/modules/map.js` (`mapVisible`) |
+| Restore or edit read-only Example market listings | `js/seeds.js` (`seedVendors`, `seedAds`), sanitize/ensure in `js/state.js` (`ensureExampleMarketData`) and `js/cloud.js`, Example UI rules in `js/modules/market.js` and `js/modules/map.js` |
 | Hide/unhide Vendor Receipt Generator | Drawer removed in `js/ui.js`; `openReceipt` requires auth in `js/modules/payments.js` |
 | Change demo products, stores, events, PDFs, quiz questions | `js/seeds.js` |
 | Change Supabase or EmailJS endpoint keys | `js/config.js` (`SUPABASE_CONFIG`, `EMAILJS_DEFAULTS`); payment/EmailJS runtime config lives in `state.payConfig` |

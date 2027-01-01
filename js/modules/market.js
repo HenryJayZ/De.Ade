@@ -19,6 +19,8 @@ export function toggleLike(pid, vid) {
     }
   }
   if (!pid) return;
+  const exOwner = state.vendors.find(v => v && (v.id === vid || (v.catalog || []).some(p => String(p.id) === pid)));
+  if (exOwner && (exOwner.isExample === true || (exOwner.catalog || []).some(p => String(p.id) === pid && p.isExample === true))) { toast("Example listings are read-only previews"); return; }
   const wasInProdModal = !!(window._productCtx && $("modalBackdrop") && $("modalBackdrop").classList.contains("open") && $("prodCarouselBox"));
   const reopenCtx = wasInProdModal ? { vId: window._productCtx.v.id, pId: window._productCtx.p.id } : null;
   if (!state.currentUser) {
@@ -102,17 +104,18 @@ function productCard(t) {
   const v = t.v, p = t.p, liked = !!state.savedProducts[p.id], cnt = likeCountFor(p.id);
   const out = !!p.outOfStock, disc = Number(p.discountPct) > 0, hasVid = !!(p.videoUrl || p.hasVideo);
   const isHidden = !!(p.hiddenByAdmin || v.hiddenByAdmin);
+  const ex = p.isExample === true || v.isExample === true;
   const firstCap = Array.isArray(p.mediaItems) && p.mediaItems[0] && p.mediaItems[0].caption ? p.mediaItems[0].caption : "";
   return `<article class="temu-card reveal ${out ? "out-of-stock-card" : ""}" style="${isHidden && isAdmin() ? "border:1.5px dashed var(--danger)" : ""}">
     <div class="square-pic-wrap" data-act="product" data-v="${v.id}" data-p="${p.id}" title="${esc(firstCap || p.name)}">
       <img src="${esc(p.img || (p.gallery && p.gallery[0]) || v.avatarUrl || 'icon.jpg')}" class="square-pic-img" loading="lazy" decoding="async" alt="${esc(p.name)}" onerror="this.onerror=null;this.src='icon.jpg'">
-      ${isHidden && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5;border:1px solid var(--danger)"><i class=\'ph-fill ph-eye-slash\'></i> HIDDEN (SHADOW)</span>` : (disc ? `<span class="discount-ribbon">-${p.discountPct}% OFF</span>` : (hasVid ? '<span class="video-badge-pill"><i class="ph-fill ph-play-circle"></i> Video</span>' : ""))}
+      ${ex ? `<span class="example-pill" style="position:absolute;top:5px;left:5px;z-index:4">Example</span>` : (isHidden && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5;border:1px solid var(--danger)"><i class=\'ph-fill ph-eye-slash\'></i> HIDDEN (SHADOW)</span>` : (disc ? `<span class="discount-ribbon">-${p.discountPct}% OFF</span>` : (hasVid ? '<span class="video-badge-pill"><i class="ph-fill ph-play-circle"></i> Video</span>' : "")))}
       ${out ? '<div class="stock-overlay-pill"><span>OUT OF STOCK</span></div>' : ""}
       <div class="card-quick-tools">
         ${isAdmin() ? `<button class="quick-circle-btn" style="background:rgba(245,158,11,.94)!important;border-color:#FFF!important" data-act="admin-quick-prod" data-v="${v.id}" data-p="${p.id}" title="Admin Edit / Hide / Delete"><i class="ph-bold ph-shield-check" style="color:#241300!important"></i></button>` : ""}
-        <button class="like-pill-btn ${liked ? "liked" : ""}" data-like="${p.id}" data-act="like" data-pid="${p.id}" data-v="${v.id}" title="Like">
+        ${ex ? "" : `<button class="like-pill-btn ${liked ? "liked" : ""}" data-like="${p.id}" data-act="like" data-pid="${p.id}" data-v="${v.id}" title="Like">
           <i class="${liked ? "ph-fill" : "ph-bold"} ph-heart"></i><span data-like-count>${cnt}</span></button>
-        <button class="quick-circle-btn" data-act="add-cart" data-v="${v.id}" data-p="${p.id}" title="Add to Cart"><i class="ph-bold ph-shopping-cart-simple"></i></button>
+        <button class="quick-circle-btn" data-act="add-cart" data-v="${v.id}" data-p="${p.id}" title="Add to Cart"><i class="ph-bold ph-shopping-cart-simple"></i></button>`}
       </div>
       <span class="square-bottom-price"><span>${naira(p.price)}</span>${p.oldPrice ? `<span class="old-price-strike">${naira(p.oldPrice)}</span>` : ""}</span>
       <img src="${esc(v.avatarUrl || DEFAULT_AVATAR)}" class="vendor-avatar-badge" loading="lazy" data-act="store" data-v="${v.id}" title="${esc(v.name)}" alt="${esc(v.name)}" onerror="this.style.visibility='hidden'">
@@ -121,10 +124,10 @@ function productCard(t) {
       <div class="temu-prod-title" title="${esc(p.name)}">${esc(p.name)}</div>
       <div class="temu-vendor-row">
         <div class="vendor-name-trunc"><span>${esc(v.name)}</span>${v.verified ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:11.5px;flex-shrink:0"></i>' : ""}</div>
-        <span class="vendor-rating-pin">★ ${esc(v.rating)}</span></div>
+        ${ex ? "" : `<span class="vendor-rating-pin">★ ${esc(v.rating)}</span>`}</div>
       <div class="temu-actions">
-        <button class="btn-card-order ${out ? "disabled-stock" : ""}" data-act="${out ? "sold-out" : "order"}" data-v="${v.id}" data-p="${p.id}">
-          <i class="ph-bold ${out ? "ph-prohibit" : "ph-whatsapp-logo"}"></i><span>${out ? "Sold Out" : "Order"}</span></button>
+        ${ex ? `<span class="btn-card-order disabled-stock" style="cursor:default"><i class="ph-bold ph-info"></i><span>Example Listing</span></span>` : `<button class="btn-card-order ${out ? "disabled-stock" : ""}" data-act="${out ? "sold-out" : "order"}" data-v="${v.id}" data-p="${p.id}">
+          <i class="ph-bold ${out ? "ph-prohibit" : "ph-whatsapp-logo"}"></i><span>${out ? "Sold Out" : "Order"}</span></button>`}
         <button class="btn-card-store" data-act="product" data-v="${v.id}" data-p="${p.id}">
           <i class="ph-bold ph-images"></i><span>Details (${(p.variants || []).length || 1})</span></button>
       </div></div></article>`;
@@ -151,6 +154,7 @@ function adsCarousel() {
         ${ads.map((a, i) => `<div class="temu-ad-slide ${i === curIdx ? "active-ad-slide" : ""}" data-act="ad" data-id="${a.id}" data-idx="${i}">
           <img src="${esc(a.img)}" loading="lazy" decoding="async" alt="${esc(a.title)}" onerror="this.onerror=null;this.src='icon.jpg'">
           <span class="temu-ad-tag">${esc(a.badge || "SPONSORED")}</span>
+          ${a.isExample === true ? `<span class="example-pill" style="position:absolute;top:26px;left:5px;z-index:3;background:rgba(6,25,15,.92)">Example</span>` : ""}
           <span class="temu-ad-price-badge">${esc(a.priceText || "PROMO")}</span>
           <div class="temu-ad-overlay"><div class="temu-ad-title">${esc(a.title)}</div><div class="temu-ad-sub">${esc(a.sub)}</div></div></div>`).join("")}
       </div>
@@ -532,6 +536,7 @@ export function isReviewOwnedByMe(r) {
 
 export function renderProductModal(v, p, slides, variants, preserveScroll) {
   const out = !!p.outOfStock;
+  const ex = p.isExample === true || v.isExample === true;
   const liked = !!state.savedProducts[p.id], cnt = likeCountFor(p.id);
   const isFollowing = !!state.followedVendors[v.id], fCount = Number(v.followers) + (isFollowing ? 1 : 0);
   const idx = Math.max(0, Math.min(slides.length - 1, state.prodCarouselIndex || 0));
@@ -575,7 +580,7 @@ export function renderProductModal(v, p, slides, variants, preserveScroll) {
         <button type="button" class="store-float-btn" data-act="close-modal"><i class="ph-bold ph-arrow-left"></i><span>Back</span></button>
         <div style="display:flex;gap:5px;flex-wrap:wrap">
           <button type="button" class="store-float-btn" data-act="share-product" data-v="${v.id}" data-p="${p.id}"><i class="ph-bold ph-link"></i><span>Share</span></button>
-          <button type="button" class="store-float-btn" data-act="report-product" data-v="${v.id}" data-p="${p.id}" title="Report listing"><i class="ph-bold ph-flag"></i><span>Report</span></button>
+          ${ex ? "" : `<button type="button" class="store-float-btn" data-act="report-product" data-v="${v.id}" data-p="${p.id}" title="Report listing"><i class="ph-bold ph-flag"></i><span>Report</span></button>`}
           <button type="button" class="store-float-btn amber" data-act="drawer-open"><i class="ph-bold ph-list"></i><span>Menu</span></button></div></div>
       <div id="prodSlideStage" style="width:100%;height:100%">${main}</div>
       ${arrowsHtml}
@@ -585,31 +590,33 @@ export function renderProductModal(v, p, slides, variants, preserveScroll) {
       <img src="${esc(v.avatarUrl || DEFAULT_AVATAR)}" alt="${esc(v.name)}" onerror="this.style.visibility='hidden'">
       <div style="min-width:0">
         <div class="ig-name"><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(v.name)}</span>${v.verified ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:13px"></i>' : ""}</div>
-        <div class="ig-sub">★ ${esc(v.rating)} · ${fCount} followers · Tap for store profile</div>
+        <div class="ig-sub">${ex ? esc(v.location) + " · Tap for store profile" : "★ " + esc(v.rating) + " · " + fCount + " followers · Tap for store profile"}</div>
       </div>
       <span class="ig-go">View Store ›</span>
     </div>
     <div style="padding:12px">
+      ${ex ? `<div style="display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:8px"><span class="example-pill">Example</span><span style="font-size:11px;color:var(--text-muted);font-weight:700">Sample listing to show how campus stores look on De-Ade</span></div>` : ""}
       <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;margin-bottom:6px">
         <div style="min-width:0"><h2 style="font-size:18px;font-weight:800;line-height:1.2">${esc(p.name)}</h2>
           <div style="font-size:11.5px;color:var(--text-muted);margin-top:2px">Sold by <b>${esc(v.name)}</b> ·  ${esc(v.location)}</div></div>
         <div style="text-align:right;flex-shrink:0"><div id="prodModalLivePrice" style="font-size:18px;font-weight:800;color:var(--amber)">${naira(activeOptionPrice)}</div>
           ${p.oldPrice ? `<div class="old-price-strike">${naira(p.oldPrice)}</div>` : ""}</div></div>
-      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
+      ${ex ? "" : `<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
         <button type="button" class="like-pill-btn ${liked ? "liked" : ""}" style="height:31px;padding:0 12px;font-size:11.5px" data-like="${p.id}" data-act="like" data-pid="${p.id}" data-v="${v.id}">
           <i class="${liked ? "ph-fill" : "ph-bold"} ph-heart"></i>
           <span><span data-like-label>${liked ? "Liked" : "Like Product"}</span> · <span data-like-count>${cnt}</span> likes</span></button>
-        <span style="font-size:11px;color:var(--text-muted);font-weight:700"><i class=\'ph-duotone ph-chat-circle\'></i> ${revs.length} Reviews</span></div>
+        <span style="font-size:11px;color:var(--text-muted);font-weight:700"><i class=\'ph-duotone ph-chat-circle\'></i> ${revs.length} Reviews</span></div>`}
       <div style="margin-bottom:12px">
         <div style="font-size:11.5px;font-weight:800;color:var(--text-sub)">Select Color / Option: <span id="selectedVariantText" style="color:var(--amber)">${esc(state.selectedProductVariant)}</span></div>
         <div class="variant-pill-row" id="variantPillRow">${variants.map((vn, i) => `<button type="button" class="variant-chip ${state.selectedProductVariant === vn ? "active" : ""}" data-act="variant" data-idx="${i}"><i class="ph-fill ph-check-circle" style="color:${state.selectedProductVariant === vn ? "var(--amber)" : "transparent"}"></i><span>${esc(vn)}</span></button>`).join("")}</div></div>
       <div style="background:var(--bg-solid);border:var(--card-border);padding:10px;border-radius:9px;margin-bottom:10px">
         <div style="font-size:11px;font-weight:800;color:var(--em);text-transform:uppercase;margin-bottom:4px">Product Details &amp; Description</div>
         <p style="font-size:12.5px;color:var(--text-sub);line-height:1.5">${esc(p.prodDesc || v.desc)}</p></div>
-      <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-bottom:14px">
+      ${ex ? `<div class="example-note" style="margin-bottom:14px"><i class="ph-bold ph-info"></i><span>Example Listing · Sample listing to show how campus stores look on De-Ade</span></div>` : `<div style="display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-bottom:14px">
         <button type="button" class="btn-amber ${out ? "disabled-stock" : ""}" style="height:40px;font-size:12.5px;${out ? "background:#374151;color:#D1D5DB" : ""}" data-act="${out ? "sold-out" : "order-variant"}" data-v="${v.id}" data-p="${p.id}">
           <i class="ph-bold ${out ? "ph-prohibit" : "ph-whatsapp-logo"}"></i><span>${out ? "Out of Stock" : "Order on WhatsApp"}</span></button>
-        <button type="button" class="btn-emerald-outline" style="height:40px;font-size:12px" data-act="add-cart" data-v="${v.id}" data-p="${p.id}"><i class="ph-bold ph-shopping-cart-simple"></i><span>Add to Cart</span></button></div>
+        <button type="button" class="btn-emerald-outline" style="height:40px;font-size:12px" data-act="add-cart" data-v="${v.id}" data-p="${p.id}"><i class="ph-bold ph-shopping-cart-simple"></i><span>Add to Cart</span></button></div>`}
+      <div style="display:${ex ? "none" : "block"}">
       <h4 style="font-size:13.5px;font-weight:800;margin-bottom:6px">Product Reviews &amp; Comments (${revs.length})</h4>
       <div style="margin-bottom:8px">${revs.length ? revs.map(r => {
         const mine = isReviewOwnedByMe(r);
@@ -644,13 +651,14 @@ export function renderProductModal(v, p, slides, variants, preserveScroll) {
           <button type="button" class="btn-emerald-outline" style="height:27px;padding:0 10px;font-size:10.5px" data-act="start-edit-prod-review" data-v="${v.id}" data-p="${p.id}"><i class="ph-bold ph-pencil-simple"></i><span>Edit My Review</span></button>
         </div>
       `}
+      </div>
       <div class="under-review-store-card">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap">
           <div style="display:flex;align-items:center;gap:10px;min-width:0">
             <img src="${esc(v.avatarUrl || DEFAULT_AVATAR)}" style="width:48px;height:48px;border-radius:50%;border:2px solid var(--amber);flex-shrink:0;object-fit:cover" alt="${esc(v.name)}" onerror="this.style.visibility='hidden'">
             <div style="min-width:0">
-              <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:4px"><span>${esc(v.name)}</span>${v.verified ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:15px"></i>' : ""}</div>
-              <div style="font-size:11px;color:var(--text-muted)">★ ${esc(v.rating)} · ${fCount} followers · ${(v.catalog || []).length} products</div></div></div>
+              <div style="font-weight:800;font-size:14px;display:flex;align-items:center;gap:4px"><span>${esc(v.name)}</span>${v.verified && !ex ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:15px"></i>' : ""}${ex ? '<span class="example-pill">Example</span>' : ""}</div>
+              <div style="font-size:11px;color:var(--text-muted)">${ex ? "Example store · " + (v.catalog || []).length + " products" : "★ " + esc(v.rating) + " · " + fCount + " followers · " + (v.catalog || []).length + " products"}</div></div></div>
           <button type="button" class="btn-amber" data-act="store" data-v="${v.id}"><i class="ph-bold ph-storefront"></i><span>View Store (${(v.catalog || []).length})</span></button></div></div>
     </div></div>`, true, preserveScroll);
   window._productCtx = { v, p, slides, variants };
@@ -667,6 +675,7 @@ export function openReportProductModal(vid, pid) {
 
 export function submitProductReport(vid, pid) {
   const f = findProduct(vid, pid); if (!f.p) return;
+  if (f.v.isExample === true || f.p.isExample === true) { toast("Example listings are read-only previews"); return; }
   const reason = requireSafeText((($("repReasonInput") || {}).value) || "", "Report Reason", 3, 500);
   if (!reason) return;
   addNotification("Moderation Report", `Listing "${f.p.name}" in ${f.v.name} was flagged: ${reason}`, "");
@@ -703,8 +712,9 @@ export function shareStore(vid) {
 }
 
 export function directOrder(vid, pid, withVariant) {
-  if (!requireAuth(() => directOrder(vid, pid, withVariant), "buy or order products")) return;
   const f = findProduct(vid, pid); if (!f.p) return;
+  if (f.v.isExample === true || f.p.isExample === true) { toast("Example listing · sample only, not available to order"); return; }
+  if (!requireAuth(() => directOrder(vid, pid, withVariant), "buy or order products")) return;
   if (f.p.outOfStock) { Sound.err(); toast("Currently out of stock"); return; }
   const chosenVar = withVariant ? state.selectedProductVariant : ((f.p.variants && f.p.variants[0]) || "");
   const effectivePrice = getEffectiveProductPrice(f.p, chosenVar, withVariant ? state.prodCarouselIndex : 0);
@@ -716,8 +726,9 @@ export function directOrder(vid, pid, withVariant) {
 }
 
 export function addToCart(vid, pid) {
-  if (!requireAuth(() => addToCart(vid, pid), "add products to your cart")) return;
   const f = findProduct(vid, pid); if (!f.p) return;
+  if (f.v.isExample === true || f.p.isExample === true) { toast("Example listing · sample only, not available to order"); return; }
+  if (!requireAuth(() => addToCart(vid, pid), "add products to your cart")) return;
   if (f.p.outOfStock) { Sound.err(); toast("This product is out of stock"); return; }
   const chosenVar = state.selectedProductVariant || ((f.p.variants && f.p.variants[0]) || "");
   const effectivePrice = getEffectiveProductPrice(f.p, chosenVar, state.prodCarouselIndex);
@@ -731,6 +742,7 @@ export function openStoreProfile(vid, preserveScroll) {
   Sound.tone(560, .05);
   normalizeVendorsList(state.vendors);
   const v = state.vendors.find(x => x.id === vid) || state.vendors[0]; if (!v) return;
+  const vEx = v.isExample === true;
   if (!preserveScroll) Analytics.trackStore(v);
   if (!preserveScroll) { state.editingStoreReview = false; state.tempStoreStars = 0; }
   window._storeCtx = { v };
@@ -743,19 +755,20 @@ export function openStoreProfile(vid, preserveScroll) {
   const visibleCatalog = (v.catalog || []).filter(item => isProductVisible(v, item));
   const grid = visibleCatalog.map(item => {
     const liked = !!state.savedProducts[item.id], cnt = likeCountFor(item.id), out = !!item.outOfStock, disc = Number(item.discountPct) > 0;
+    const itemEx = vEx || item.isExample === true;
     return `<article class="temu-card ${out ? "out-of-stock-card" : ""}" style="${item.hiddenByAdmin && isAdmin() ? "border:1.5px dashed var(--danger)" : ""}">
       <div class="square-pic-wrap" data-act="product" data-v="${v.id}" data-p="${item.id}">
         <img src="${esc(item.img || v.photoUrl)}" class="square-pic-img" loading="lazy" alt="${esc(item.name)}">
-        ${item.hiddenByAdmin && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5"><i class=\'ph-fill ph-eye-slash\'></i> HIDDEN</span>` : (disc ? `<span class="discount-ribbon">-${item.discountPct}% OFF</span>` : "")}
+        ${itemEx ? `<span class="example-pill" style="position:absolute;top:5px;left:5px;z-index:4">Example</span>` : (item.hiddenByAdmin && isAdmin() ? `<span class="discount-ribbon" style="background:#111827;color:#FCA5A5"><i class=\'ph-fill ph-eye-slash\'></i> HIDDEN</span>` : (disc ? `<span class="discount-ribbon">-${item.discountPct}% OFF</span>` : ""))}
         ${out ? '<div class="stock-overlay-pill"><span>OUT OF STOCK</span></div>' : ""}
         <div class="card-quick-tools">
-          <button class="like-pill-btn ${liked ? "liked" : ""}" data-like="${item.id}" data-act="like" data-pid="${item.id}" data-v="${v.id}"><i class="${liked ? "ph-fill" : "ph-bold"} ph-heart"></i><span data-like-count>${cnt}</span></button>
+          ${itemEx ? "" : `<button class="like-pill-btn ${liked ? "liked" : ""}" data-like="${item.id}" data-act="like" data-pid="${item.id}" data-v="${v.id}"><i class="${liked ? "ph-fill" : "ph-bold"} ph-heart"></i><span data-like-count>${cnt}</span></button>`}
           <button class="quick-circle-btn" data-act="share-product" data-v="${v.id}" data-p="${item.id}" title="Copy product link"><i class="ph-bold ph-link"></i></button></div>
         <span class="square-bottom-price"><span>${naira(item.price)}</span>${item.oldPrice ? `<span class="old-price-strike">${naira(item.oldPrice)}</span>` : ""}</span></div>
       <div class="temu-body" data-act="product" data-v="${v.id}" data-p="${item.id}">
         <div class="temu-prod-title">${esc(item.name)}</div>
         <div class="temu-actions">
-          <button class="btn-card-order ${out ? "disabled-stock" : ""}" data-act="${out ? "sold-out" : "order"}" data-v="${v.id}" data-p="${item.id}"><i class="ph-bold ph-whatsapp-logo"></i><span>${out ? "Out" : "Order"}</span></button>
+          ${itemEx ? `<span class="btn-card-order disabled-stock" style="cursor:default"><i class="ph-bold ph-info"></i><span>Example Listing</span></span>` : `<button class="btn-card-order ${out ? "disabled-stock" : ""}" data-act="${out ? "sold-out" : "order"}" data-v="${v.id}" data-p="${item.id}"><i class="ph-bold ph-whatsapp-logo"></i><span>${out ? "Out" : "Order"}</span></button>`}
           <button class="btn-card-store" data-act="product" data-v="${v.id}" data-p="${item.id}"><i class="ph-bold ph-images"></i><span>Details</span></button></div></div></article>`;
   }).join("");
   const adminStoreBar = isAdmin() ? `<div style="background:rgba(245,158,11,.15);border-bottom:1.5px solid var(--amber);padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap">
@@ -777,26 +790,28 @@ export function openStoreProfile(vid, preserveScroll) {
           ${mine ? `<button class="store-float-btn" data-act="edit-store-id" data-v="${v.id}"><i class="ph-bold ph-pencil-simple"></i><span>Edit Store</span></button><button class="store-float-btn amber" data-act="manage-store-id" data-v="${v.id}"><i class="ph-bold ph-gear-six"></i><span>Studio</span></button>` : ""}</div></div></div>
     <div class="store-hero-center">
       <img src="${esc(v.avatarUrl || DEFAULT_AVATAR)}" class="store-big-avatar" alt="${esc(v.name)}" onerror="this.src='icon.jpg'">
-      <div class="store-center-name"><span>${esc(v.name)}</span>${v.verified ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:18px"></i>' : ""}</div>
-      <div class="store-center-meta">★ ${esc(v.rating)} · ${fCount} Alert Subscribers · ${(v.catalog || []).length} Products</div>
+      ${vEx ? '<span class="example-pill" style="margin-bottom:5px">Example</span>' : ""}
+      <div class="store-center-name"><span>${esc(v.name)}</span>${v.verified && !vEx ? '<i class="ph-fill ph-seal-check" style="color:var(--em);font-size:18px"></i>' : ""}</div>
+      <div class="store-center-meta">${vEx ? `${(v.catalog || []).length} Products · Example store preview` : `★ ${esc(v.rating)} · ${fCount} Alert Subscribers · ${(v.catalog || []).length} Products`}</div>
       <div class="store-address-pills">
         <span class="address-badge"><i class="ph-fill ph-map-pin" style="color:var(--amber)"></i> ${esc(v.location)}</span>
         ${v.address2 ? `<span class="address-badge"><i class="ph-fill ph-map-pin" style="color:var(--em)"></i> ${esc(v.address2)}</span>` : ""}</div>
       <p class="store-center-desc">${esc(v.desc)}</p>
-      <button class="follow-alert-btn ${isFollowing ? "following" : ""}" data-act="follow-store" data-v="${v.id}">
+      ${vEx ? `<div class="example-note" style="margin-bottom:10px;width:100%;max-width:460px"><i class="ph-bold ph-info"></i><span>Sample store to show how campus stores look on De-Ade</span></div>` : `<button class="follow-alert-btn ${isFollowing ? "following" : ""}" data-act="follow-store" data-v="${v.id}">
         <i class="ph-bold ${isFollowing ? "ph-bell-ringing" : "ph-bell"}"></i>
         <span>${isFollowing ? "Subscribed to Store Alerts (" + fCount + ")" : "Follow for New Product & Discount Alerts (" + fCount + ")"}</span></button>
-      <div class="follow-alert-sub">Be the first student notified whenever ${esc(v.name)} drops new stock or discounts.</div>
+      <div class="follow-alert-sub">Be the first student notified whenever ${esc(v.name)} drops new stock or discounts.</div>`}
       <div class="store-action-bar">
         <button class="btn-emerald-outline" data-act="share-store" data-v="${v.id}"><i class="ph-bold ph-share-network"></i><span>Copy / Share Store Link</span></button>
         <button class="btn-emerald-outline" data-act="map-focus" data-v="${v.id}"><i class="ph-duotone ph-map-pin"></i><span>Find on Campus Map</span></button>
         ${hasLiveLocation(v) ? `<button class="btn-amber" data-act="open-live-location" data-v="${v.id}"><i class="ph-fill ph-broadcast"></i><span>Live Location</span></button>` : ""}
-        <button class="btn-emerald-outline" data-act="keke"><i class="ph-duotone ph-moped"></i><span>Send Keke</span><span class="soon-tag">SOON</span></button>
+        ${vEx ? "" : `<button class="btn-emerald-outline" data-act="keke"><i class="ph-duotone ph-moped"></i><span>Send Keke</span><span class="soon-tag">SOON</span></button>`}
         ${mine ? `<button class="btn-danger-outline" data-act="confirm-delete-store" data-v="${v.id}"><i class="ph-bold ph-trash"></i><span>Delete Store</span></button>` : ""}</div>
     </div></div>
     <div style="padding:0 8px 14px">
       <h4 style="font-size:13px;font-weight:800;margin-bottom:6px">Products inside ${esc(v.name)} (${(v.catalog || []).length})</h4>
       <div class="temu-grid" style="margin-bottom:12px">${grid || '<p style="font-size:12px;color:var(--text-muted);padding:10px">This store has no products yet.</p>'}</div>
+      <div style="display:${vEx ? "none" : "block"}">
       <h4 style="font-size:13px;font-weight:800;margin-bottom:6px">Store Reviews (${storeRevs.length})</h4>
       <div style="margin-bottom:8px">${storeRevs.map(r => {
         const isMine = isReviewOwnedByMe(r);
@@ -830,7 +845,10 @@ export function openStoreProfile(vid, preserveScroll) {
           <span style="color:var(--em);font-weight:700"><i class="ph-fill ph-check-circle"></i> You have reviewed this store.</span>
           <button type="button" class="btn-emerald-outline" style="height:27px;padding:0 10px;font-size:10.5px" data-act="start-edit-store-review" data-v="${v.id}"><i class="ph-bold ph-pencil-simple"></i><span>Edit My Review</span></button>
         </div>
-      `}</div>`, true, preserveScroll);
+      `}
+      </div>
+      ${vEx ? '<div class="example-note" style="margin-top:4px">Reviews and ratings are disabled on Example stores.</div>' : ""}
+    </div>`, true, preserveScroll);
 }
 
 let lastFollowTapAt = 0;
@@ -838,9 +856,10 @@ let lastFollowTapAt = 0;
 export function followStore(vid) {
   if (Date.now() - lastFollowTapAt < 550) return;
   lastFollowTapAt = Date.now();
+  const v = state.vendors.find(x => x.id === vid);
+  if (v && v.isExample === true) { toast("Example stores are read-only previews"); return; }
   if (!requireAuth(() => followStore(vid), "follow stores for alerts")) return;
   state.followedVendors[vid] = !state.followedVendors[vid];
-  const v = state.vendors.find(x => x.id === vid);
   if (state.followedVendors[vid]) {
     Analytics.trackAction("follow_store");
     try {
@@ -887,12 +906,17 @@ export function clickAd(id) {
   const ad = state.sponsoredAds.find(x => x.id === id); if (!ad) return;
   Analytics.trackAction("ad_click");
   Sound.tone(540, .05);
-  if (ad.type === "event" && ad.eventId) { switchTab("events"); setTimeout(() => openEventDetail(ad.eventId), 90); return; }
+  if (ad.type === "event" && ad.eventId) {
+    if (!state.events.some(ev => ev && ev.id === ad.eventId)) { toast("Example ad preview · this event is not included at launch"); return; }
+    switchTab("events"); setTimeout(() => openEventDetail(ad.eventId), 90); return;
+  }
   if (ad.vendorId && ad.prodId) { openProduct(ad.vendorId, ad.prodId); return; }
   if (ad.vendorId) openStoreProfile(ad.vendorId);
 }
 
 export function postProdReview(vid, pid) {
+  const guard = findProduct(vid, pid);
+  if (guard.v && (guard.v.isExample === true || (guard.p && guard.p.isExample === true))) { toast("Example listings are read-only previews"); return; }
   const inp = $("prodCommentInput");
   const rawTxt = ((inp && inp.value) || "").trim() || state.savedDraftComment;
   if (!state.currentUser) {
@@ -941,6 +965,8 @@ export function postProdReview(vid, pid) {
 }
 
 export function postStoreReview(vid) {
+  const guardV = state.vendors.find(x => x.id === vid);
+  if (guardV && guardV.isExample === true) { toast("Example stores are read-only previews"); return; }
   const inp = $("storeReviewInput");
   const rawTxt = ((inp && inp.value) || "").trim() || state.savedDraftComment;
   if (!state.currentUser) {
